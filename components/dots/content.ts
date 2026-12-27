@@ -3,21 +3,27 @@ import type { Extension } from "@/types/type";
 const RAYCAST_PROFILE = "https://www.raycast.com/ridemountainpig";
 const POST = "https://blog.yencheng.dev/blog";
 
+/** The laptop on the Work page opens these in the same order, so a new one needs a picture in engine.js too. */
 export const PROJECTS = [
     {
         name: "Subflow",
         href: "https://subflow.ing/",
-        about: "Keeps every subscription and what it costs in one place. Free and open source.",
+        about: "Every subscription and what it costs, in one place.",
     },
     {
         name: "Threads Analytics",
         href: "https://threads-analytics.app/",
-        about: "31 charts on how your Threads posts do. Runs on your own server.",
+        about: "31 charts on how your Threads posts do.",
+    },
+    {
+        name: "Perspace",
+        href: "https://github.com/ridemountainpig/perspace",
+        about: "A folder workspace for every macOS desktop.",
     },
     {
         name: "flightcn",
         href: "https://flightcn.yencheng.dev/",
-        about: "Flight routes for maps in React. My own travel map uses it.",
+        about: "Flight routes for maps in React.",
     },
 ];
 

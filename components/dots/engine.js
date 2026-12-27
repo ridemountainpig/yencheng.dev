@@ -911,88 +911,6 @@ export function startDots(
             u,
         );
 
-        // top left: the red strip with a dog holding a gold coin as long as itself
-        near(26, 24, 1.2, () => {
-            g.beginPath();
-            g.rect(30, 24, 120, 328);
-            stroke(K, 2 * u);
-            fill(hot(1));
-            for (const [c, wd] of [
-                [K, 5 * u],
-                [CREAM, 3 * u],
-            ])
-                pen(
-                    [
-                        [122, 300],
-                        [126, 200],
-                        [136, 110],
-                        [136, 54],
-                        [114, 38],
-                        [106, 58],
-                    ],
-                    c,
-                    wd,
-                );
-            oval(60, 48, 3 * u, 2 * u, K);
-            oval(60, 48, 2.1 * u, 1.2 * u, W1);
-            loop([
-                [78, 72],
-                [56, 84],
-                [34, 92],
-                [38, 118],
-                [70, 128],
-                [106, 140],
-                [112, 96],
-                [98, 74],
-            ]);
-            stroke(K, 2 * u);
-            fill(W1);
-            disc(39, 94, 1.7 * u, K);
-            disc(70, 89, 0.9 * u, K);
-            disc(90, 89, 0.9 * u, K);
-            pen(
-                [
-                    [64, 108],
-                    [78, 114],
-                    [90, 106],
-                ],
-                K,
-                0.9 * u,
-            );
-            g.save();
-            g.translate(78, 222);
-            g.rotate(0.06);
-            g.beginPath();
-            g.roundRect(-29, -84, 58, 168, 26);
-            stroke(K, 2.2 * u);
-            fill(W1);
-            for (let i = 0, n = max(4, floor(136 / (4 * u))); i < n; i++) {
-                const y = -66 + (132 * (i + 0.5)) / n;
-                line(
-                    [
-                        [-13, y - u * 0.7],
-                        [14, y - u * 0.7],
-                    ],
-                    K,
-                    u,
-                );
-                line(
-                    [
-                        [0, y - u * 0.7],
-                        [i % 2 ? -10 : 10, y + u],
-                    ],
-                    K,
-                    u,
-                );
-            }
-            g.restore();
-            g.beginPath();
-            g.roundRect(38, 310, 104, 32, 12);
-            stroke(K, 1.6 * u);
-            fill(W1);
-            for (const x of [58, 90, 122]) disc(x, 326, 0.9 * u, K);
-        });
-
         // bottom left: a rabbit in a black baseball cap
         near(10, 960, 1.22, () => {
             const skin = [
@@ -1667,6 +1585,7 @@ export function startDots(
         q: 0,
         to: 0,
         drag: false,
+        shift: 0, // how far the free space moved when the list folded up
         x: 0,
         y: 0,
         w: 0,
@@ -1689,7 +1608,7 @@ export function startDots(
             mix = (a, b) => a + (b - a) * p,
             mid = mix(x0 + lw / 2, to.cx),
             S = mix(1, (0.86 * to.w) / lw),
-            pitch = 0.7 * p,
+            pitch = to.pitch * p,
             D = 0.62,
             far = 1 - 0.86;
         let rise = mix(lh / lw, 0.64);
@@ -1894,60 +1813,13 @@ export function startDots(
         ret: "....#/.#..#/#####/.#.../.....",
         cmd: "##.##/##.##/..#../##.##/##.##",
         opt: "##.##/..#../..#../...#./...##",
+        caps: "..#../.###./#####/.###./.###.",
         ctl: "..#../.#.#./#...#/...../.....",
         fn: ".###./#.#.#/#####/#.#.#/.###.",
         "<": "..#/.##/###/.##/..#",
         ">": "#../##./###/##./#..",
         "^": "...../..#../.###./#####/.....",
     };
-    // Zhuyin, 7 x 7 at most, by the key it sits on.
-    const ZHUYIN = {
-        1: "..#..../.#...../#####../....#../....#../...#.../.##....",
-        2: "..#..../######./..#..#./..#..#./.#...#./#...#../..##...",
-        3: "#...#/.#.#./..#..",
-        4: "#.../.#../..#.",
-        5: "...#.../#..#..#/#..#..#/#######/...#.../...#.../#######",
-        6: "..#/.#./#..",
-        7: "##/##",
-        8: "#.....#/.#...#./..#.#../...#.../...#.../...#...",
-        9: "#######/...#.../..####./.#...#./#...#../...#.../.##....",
-        0: "######./....#../..##.../#######/.....#./....#../..##...",
-        "-": ".#..#../.#..#../.#..#../.#..#../.#..#.#/#...###",
-        Q: ".#...../.#####./#....#./.#..#../..##.../.#..#../#....#.",
-        W: "...#.../#######/..#..../.#..#../#....#./######./......#",
-        E: "..#..#./.#..#../#..#.../.#..#../..#..#.",
-        R: "#...#/#...#/#...#/#####/....#/....#",
-        T: "...#.../..#..#./.#..#../#..#.../..##.../...#.../...#...",
-        Y: "######/#....#/#....#/#..##./#...../#.....",
-        U: "#######",
-        I: "######./...#.../..#..../######./.....#./....#../..##...",
-        O: "..#..../.#.#.../#...#../.....#./......#",
-        P: "..#.../.#..../######/.....#/.....#/...##.",
-        A: "######/#....#/#....#/#....#/#....#",
-        S: "######/....#./..###./.....#/.....#/..###.",
-        D: "#######/..#..../.#####./.....#./.....#./...##..",
-        F: "....#/..##./##.../..##./....#",
-        G: ".######/.#....#/.######/.#...../.#...../#......",
-        H: "..#.../######/..#.../.####./.....#/...##.",
-        J: "#....#/.#..#./..##../.#..#./#....#",
-        K: "######/..#.../.#####/.#...#/....#./..##..",
-        L: "...#.../..#..#./.##.#../...#.../..#..#./.######",
-        ";": "..#..../######./..#..../..##.../.#.#..#/#..####",
-        Z: "######/#...../#...../#...../######",
-        X: "..#.../######/..#..#/..#..#/.#...#/#..##.",
-        C: "######/#...../#...../#...../#.....",
-        V: "#######/...#.../...#.../...#.../...#...",
-        B: "######/#....#/#.##.#/#....#/######",
-        N: "..#..../..#..../.#..#../#....#./#######",
-        M: "#....#/#....#/#....#/######",
-        ",": ".#..#../#######/.#..#../.#..#../.#...../.######",
-        ".": "######./.#..#../..##.../.##.#../#....##",
-        "/": "..#.../.#..../#...../######",
-    };
-    const HAN = [
-        "...#.../#######/#..#..#/#######/...#.../...#...",
-        "..#..#./#######/..####./.#.#.#./#######/..#.#../##...##",
-    ];
     const CAPS = [
             "",
             "`1234567890-=",
@@ -1959,7 +1831,7 @@ export function startDots(
             [],
             [0, "<-"],
             ["->"],
-            ["han", "ret"],
+            ["caps", "ret"],
             ["up", "up"],
             ["fn", "ctl", "opt", "cmd", "", "cmd", "opt", "<", "^", ">"],
         ];
@@ -2022,7 +1894,7 @@ export function startDots(
                             slab(x + 1, yy + hh - 1, bw - 2, 1, 0.28);
                     }; // light falls on the far edge of each key
                 const ink = lit ? 0 : 1.15,
-                    both = h >= 10 && bw >= 12;
+                    large = h >= 11 && bw >= 11;
                 if (j === 5 && i > 6 && kh >= 9) {
                     // the arrows are half as tall, up above down
                     const hh = floor(H0 / 2),
@@ -2054,30 +1926,19 @@ export function startDots(
                 }
                 if (lit) soft(x, y + 1, bw, H0, SOLID, 1);
                 else cell(y + 1, H0);
-                const ty = y + (tight ? 1 : 2) + max(0, (kh - 7) >> 1),
-                    bottom = y + kh - 1;
+                const ty = y + (tight ? 1 : 2) + max(0, (kh - 7) >> 1);
                 if (cap) {
-                    const zh = both && ZHUYIN[cap];
-                    if (zh) {
-                        const zr = zh.split("/").length;
-                        type(cap, x + bw - 5, y + 3, ink);
-                        art(
-                            zh,
-                            x + 2,
-                            bottom - max(zr, zr < 5 ? zr + 1 : zr),
+                    if (large)
+                        type7(
+                            cap,
+                            x + ((bw - 5) >> 1),
+                            y + 1 + ((H0 - 7) >> 1),
                             ink,
                         );
-                    } else type(cap, x + ((bw - 3) >> 1), ty, ink);
-                } else if (mark === "han") {
-                    if (h >= 10 && bw >= 21) {
-                        art(HAN[0], x + 2, bottom - 7, ink);
-                        type("/", x + 10, bottom - 6, ink);
-                        art(HAN[1], x + 14, bottom - 7, ink);
-                        lay(x + 3, y + 3, 1);
-                    } else if (h >= 10) art(HAN[0], x + 3, bottom - 7, ink);
-                    else art(MARK.ctl, x + 3, ty, ink);
+                    else type(cap, x + ((bw - 3) >> 1), ty, ink);
+                } else if (mark === "caps" && bw >= 20) {
+                    type("CAPS", x + 3, y + 1 + ((H0 - 5) >> 1), ink);
                 } else if (MARK[mark]) {
-                    const low = both && j < 5;
                     art(
                         MARK[mark],
                         i < first
@@ -2088,7 +1949,7 @@ export function startDots(
                                     (mark === "<" || mark === ">" ? 3 : 5)) >>
                                     1)
                               : x + bw - 8,
-                        low ? bottom - 6 : ty,
+                        y + 1 + ((H0 - 5) >> 1),
                         ink,
                     );
                 } else if (j === 0) {
@@ -2129,18 +1990,18 @@ export function startDots(
             }
         badge(flat);
     }
-    // Bottom left: the upright "inside" sticker, a little larger than life so that it can be read.
+    // Bottom left: the upright "inside" sticker, larger than life so that the Raycast mark can be read.
     function badge(flat) {
         const y0 = round(flat(0, 0.625)[1]),
-            h = min(40, round(flat(0, 0.97)[1]) - y0),
-            bw = max(27, round(h * 0.78)),
+            h = min(62, round(flat(0, 0.97)[1]) - y0),
+            bw = max(27, round(h * 0.84)),
             x0 = round(flat(-0.437, 0.8)[0]);
         if (h < 19) return;
         const strip = 9,
             cut = h - strip - 2,
-            mx = x0 + (bw >> 1),
-            my = y0 + 2 + ((cut - 1) >> 1),
-            R = min(12, (cut >> 1) - 2);
+            n = min(cut - 3, bw - 6), // the mark is n dots square
+            mx = x0 + ((bw - n) >> 1),
+            my = y0 + 2 + ((cut - 1 - n) >> 1);
         soft(x0 - 1, y0 - 1, bw + 2, h + 2, 0);
         soft(x0, y0, bw, h, SOLID);
         soft(x0 + 2, y0 + 2, bw - 4, h - 4, 0);
@@ -2148,20 +2009,9 @@ export function startDots(
             const top = cut + round(1.6 * (1 - ((2 * x) / bw - 1) ** 2));
             for (let y = top; y < h - 3; y++) lay(x0 + x, y0 + y, SOLID);
         }
-        // the mark: a tilted square between two bars, with a notch cut into two sides
-        for (let y = -R; y <= R; y++)
-            for (let x = -R; x <= R; x++) {
-                const d = x - y,
-                    e = x + y,
-                    f = abs(d) / R,
-                    k = abs(e) / R;
-                if (
-                    (f > 0.74 && f <= 1.02 && k <= 1.02) ||
-                    (f <= 0.52 && k <= 0.62) ||
-                    (f <= 0.52 && k > 0.78 && k <= 1.1 && f > 0.12)
-                )
-                    lay(mx + x, my + y, 1.2);
-            }
+        rayMark(n).forEach((v, i) => {
+            if (v > 0.2) lay(mx + (i % n), my + floor(i / n), 1.7 * v);
+        });
         let q = x0 + ((bw - 21) >> 1);
         for (const [cw, s] of INSIDE) {
             for (let i = 0; i < s.length; i++)
@@ -2170,17 +2020,45 @@ export function startDots(
             q += cw + 1;
         }
     }
-    // The screen opens Yen's three projects in turn: type the name, press return, look at it for a while.
-    const APPS = ["SUBFLOW", "THREADS ANALYTICS", "FLIGHTCN"],
+    // Raycast's own mark on an n x n grid, each dot as big as the share of its cell that the shape covers.
+    const marks = new Map();
+    function rayMark(n) {
+        if (!marks.has(n)) {
+            const q = document.createElement("canvas").getContext("2d"),
+                k = 28 / n;
+            marks.set(
+                n,
+                Array.from({ length: n * n }, (_, i) => {
+                    let hits = 0;
+                    for (let j = 0; j < 16; j++)
+                        if (
+                            q.isPointInPath(
+                                RAY,
+                                ((i % n) + ((j % 4) + 0.5) / 4) * k,
+                                (floor(i / n) + (floor(j / 4) + 0.5) / 4) * k,
+                                "evenodd",
+                            )
+                        )
+                            hits++;
+                    return hits / 16;
+                }),
+            );
+        }
+        return marks.get(n);
+    }
+    // The screen opens Yen's projects in turn: type the name, press return, look at it for a while.
+    const APPS = ["SUBFLOW", "THREADS ANALYTICS", "PERSPACE", "FLIGHTCN"], // in the order of the list
         TURN = 9;
     const ICON = [
         ".###./#..../.###./....#/.###.",
         "...../.#..#/#.#.#/#..#./.....",
+        "##.../#####/#...#/#...#/#####",
         "..#../..#../#####/..#../.###.",
     ];
     const ICON9 = [
         "...####../..#..##../.#....#../.##...../..#####../.....##./..#....#./..##..#../..####...",
         "......#../.....#.#./.....#.#./.#...#.#./#.#..#.#./#.#.#...#/#..#....#/#......../.........",
+        "####...../#...#..../#########/#.......#/#..###..#/#..#.#..#/#..###..#/#.......#/#########",
         "....#..../...###.../...###.../..#####../.#######./###.#.###/....#..../...###.../..##.##..",
     ];
     function screen(up, t) {
@@ -2193,7 +2071,7 @@ export function startDots(
             big = sw >= 200 && sh >= 84,
             bar = big ? 11 : 7;
         const s = t - lap.t0,
-            n = ((floor(s / TURN) % 3) + 3) % 3,
+            n = floor(s / TURN) & 3,
             q = ((s % TURN) + TURN) % TURN,
             name = APPS[n],
             typed = clamp(
@@ -2246,7 +2124,7 @@ export function startDots(
         const view = [x0 + 2, y0 + bar + 2, sw - 4, sh - bar - 4];
         if (open < 1) {
             const u = big ? 15 : 9,
-                dw = 3 * u + 2,
+                dw = APPS.length * u + 2,
                 dx = x0 + ((sw - dw) >> 1),
                 dy = y0 + sh - u - 1,
                 dock = sh > 56;
@@ -2285,7 +2163,7 @@ export function startDots(
             slab(x - 1, y - 1, bw + 2, bh + 2, 0);
             frame1(x, y, bw, bh, 0.6);
             if (open === 1)
-                [subflow, threads, flights][n](
+                [subflow, threads, perspace, flights][n](
                     x + (big ? 5 : 3),
                     y + (big ? 5 : 3),
                     bw - (big ? 10 : 6),
@@ -2299,7 +2177,7 @@ export function startDots(
         const rh = big ? 13 : 9,
             head = big ? 16 : 11,
             bw = min(sw - 8, big ? 168 : 118),
-            rows = min(3, floor((sh - head - 5) / rh)),
+            rows = min(4, floor((sh - head - 5) / rh)),
             bh = head + 4 + rows * rh,
             x = x0 + ((sw - bw) >> 1),
             y = y0 + max(1, (sh - bh) >> 1),
@@ -2312,8 +2190,10 @@ export function startDots(
         else say(big, "SEARCH", x + 9, ty, 0.35);
         if (t % 1 < 0.6 || text)
             slab(x + 6 + text.length * cw, ty - 1, 1, big ? 9 : 7, 1.2, 1);
-        const order = [n, (n + 1) % 3, (n + 2) % 3],
-            list = text ? order.slice(0, text.length > 1 ? 1 : 2) : [0, 1, 2];
+        const order = [0, 1, 2, 3].map((i) => (n + i) & 3),
+            list = text
+                ? order.slice(0, text.length > 1 ? 1 : 2)
+                : [0, 1, 2, 3];
         list.slice(0, rows).forEach((a, i) => {
             const yy = y + head + 1 + i * rh,
                 on = i === 0,
@@ -2514,6 +2394,72 @@ export function startDots(
                         );
                 }
     }
+    // Perspace: every desktop keeps its own folders, so the window changes with the desktop.
+    const SPACES = [
+        ["WORK", "DESIGN", 7, 5],
+        ["HOME", "NOTES", 4, 8],
+        ["TRAVEL", "PHOTOS", 9, 6],
+    ];
+    const FOLDER =
+            "###....../########./#########/#########/#########/#########",
+        FILE = "####../#...#./#....#/#.##.#/#....#/######";
+    function perspace(x, y, bw, bh, s, big) {
+        const on = floor(max(0, s) / 1.9) % SPACES.length,
+            since = max(0, s) % 1.9,
+            th = max(9, min(26, floor(bh * 0.24))),
+            tw = round(th * 1.6),
+            gap = big ? 8 : 5,
+            row = SPACES.length * tw + (SPACES.length - 1) * gap,
+            tx = x + ((bw - row) >> 1);
+        SPACES.forEach((_, i) => {
+            const X = tx + i * (tw + gap),
+                here = i === on;
+            frame1(X, y, tw, th, here ? 1.3 : 0.5, here ? 1 : 0);
+            const m = th > 14 ? 4 : 2,
+                half = (tw - 2 * m - 1) >> 1;
+            slab(X + m, y + m, half, th - 2 * m, here ? 0.9 : 0.35);
+            slab(X + m + half + 1, y + m, half, th - 2 * m, here ? 0.6 : 0.22);
+        });
+        // the workspace of that desktop: two folders side by side, each with its tab
+        const top = y + th + (big ? 6 : 3),
+            h = y + bh - top,
+            bar = big ? 11 : 7,
+            pane = (bw - 1) >> 1;
+        if (h < bar + 8) return;
+        frame1(x, top, bw, h, 0.7);
+        slab(x + 1, top + bar, bw - 2, 1, 0.4);
+        slab(x + pane, top + 1, 1, h - 2, 0.4);
+        const [left, right, a, b] = SPACES[on];
+        [
+            [left, a, x],
+            [right, b, x + pane],
+        ].forEach(([name, count, X], side) => {
+            if (!side)
+                soft(X + 2, top + 2, span(big, name) + 6, bar - 2, SOLID, 1);
+            say(big, name, X + 5, top + (big ? 2 : 1) + 1, side ? 0.8 : 0);
+            const z = big ? 2 : 1, // icon size
+                cw = big ? 28 : 13,
+                ch = big ? 23 : 10,
+                cols = max(1, floor((pane - 8) / cw)),
+                rows = max(1, floor((h - bar - 4) / ch)),
+                pad = (pane - cols * cw + 4) >> 1;
+            for (let i = 0; i < min(count, cols * rows); i++) {
+                if (since < 0.15 + i * 0.05) break;
+                const px = X + pad + (i % cols) * cw + 2,
+                    py = top + bar + 4 + floor(i / cols) * ch,
+                    folder = i < 3 - side;
+                art(
+                    folder ? FOLDER : FILE,
+                    px + (folder ? 0 : z),
+                    py,
+                    folder ? 0.9 : 0.75,
+                    0,
+                    z,
+                );
+                if (big) slab(px, py + 15, 17 - (i % 3) * 3, 1, 0.45);
+            }
+        });
+    }
     // flightcn: a flat map with Yen's own flights on it.
     function flights(x, y, bw, bh, s, big) {
         const deg = max(96 / bh, 205 / bw),
@@ -2609,7 +2555,7 @@ export function startDots(
         for (const [v0, v1, col] of [
             [0.62, 0.945, "#000"],
             [0.63, 0.935, w(1)],
-            [0.645, 0.84, "#000"],
+            [0.645, 0.86, "#000"],
         ]) {
             g.beginPath();
             p(-0.44, v0);
@@ -2809,7 +2755,9 @@ export function startDots(
         portfolio(t) {
             // Yen, drawn small, looking over Yen's own laptop, stickers where they really are.
             stars(narrow ? 24 : 60, 0, t, H);
-            const room = narrow ? H - top0 - 2 : H - 5,
+            const p = lap.q * lap.q * (3 - 2 * lap.q),
+                top = top0 + lap.shift * (lap.to ? 1 - p : p),
+                room = narrow ? H - top - 2 : H - 5,
                 lw = min(narrow ? W * 0.94 : W * 0.5, room / 1.08),
                 k = lw / 1424,
                 lh = 992 * k,
@@ -2822,11 +2770,12 @@ export function startDots(
                 up = near
                     ? clamp((ly - ptr.y / P) / (H * 0.5), -1, 1)
                     : 0.5 * sin(t * 0.8);
-            const p = lap.q * lap.q * (3 - 2 * lap.q),
-                lw2 = min(narrow ? W * 0.97 : W * 0.53, room / 0.72),
+            const lw2 = min(narrow ? W * 0.97 : W * 0.56, room / 0.8),
+                tall = min(room, lw2 * 0.98),
                 to = {
                     w: lw2,
-                    h: min(room, lw2 * 0.87),
+                    h: tall,
+                    pitch: clamp((tall / lw2 - 0.55) / 0.62, 0.48, 0.68),
                     cx: narrow ? W / 2 : W * 0.978 - lw2 / 2,
                 };
             if (p < 0.7) {
@@ -3948,6 +3897,10 @@ export function startDots(
         if (to && !lap.to) lap.t0 = clock + (now || still.matches ? -4.5 : 1);
         lap.to = to;
         if (now) lap.q = to;
+        const was = top0;
+        root.classList.toggle("turned", !!to); // on a phone the list folds up to make room
+        if (scene === WORK) measure();
+        lap.shift = now || scene !== WORK ? 0 : was - top0;
         $("turn").setAttribute("aria-pressed", !!to);
         $("turn").textContent = to ? "Turn it back" : "Turn my laptop around";
         if (still.matches && scene === WORK) {
