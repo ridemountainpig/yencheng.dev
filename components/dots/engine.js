@@ -132,8 +132,9 @@ export function startDots(
     const ptr = { x: -9999, y: -9999, on: false };
 
     function size() {
-        vw = innerWidth;
-        vh = innerHeight;
+        // The box the page really fills. The browser inside an app may give another innerHeight, and the canvas would be stretched.
+        vw = root.clientWidth;
+        vh = root.clientHeight;
         narrow = vw <= 760;
         dpr = min(gl && narrow ? 3 : 2, devicePixelRatio || 1);
         const base = narrow
@@ -148,6 +149,8 @@ export function startDots(
         if (gl) sheet = new Float32Array(NA * 4);
         cv.width = vw * dpr;
         cv.height = vh * dpr;
+        cv.style.width = vw + "px";
+        cv.style.height = vh + "px";
         px = new Float32Array(NA);
         py = new Float32Array(NA);
         vx = new Float32Array(NA);
@@ -4500,15 +4503,35 @@ export function startDots(
             go(IDS.indexOf(a.dataset.section));
         }
     });
-    let rs = 0;
-    on(window, "resize", () => {
+    let rs = 0,
+        ruler = 0;
+    const refit = () => {
         clearTimeout(rs);
         rs = setTimeout(() => {
-            if (innerWidth !== vw || innerHeight !== vh) {
+            if (root.clientWidth !== vw || root.clientHeight !== vh) {
                 size();
                 render();
             }
         }, 120);
+    };
+    on(window, "resize", refit);
+    // The page's box and the words in it can change without a resize event: a toolbar slides in, a font arrives, a list fills up.
+    const fit = new ResizeObserver((all) => {
+        if (all.some((e) => e.target === root)) refit();
+        cancelAnimationFrame(ruler);
+        ruler = requestAnimationFrame(() => {
+            if (cloud) return; // the page is measured when its dots land
+            measure();
+            if (still.matches) settle();
+        });
+    });
+    fit.observe(root);
+    root.querySelectorAll("section,section>*,#cmds").forEach((e) =>
+        fit.observe(e),
+    );
+    signal.addEventListener("abort", () => {
+        fit.disconnect();
+        cancelAnimationFrame(ruler);
     });
 
     search();
