@@ -2,12 +2,13 @@
 // lattice cell; ordered dithering turns it into dots. On a scene change every lit dot is thrown into a
 // cloud and then flies to a cell of the next picture.
 import { FACE, FONT } from "./faces";
+import { PALETTE, weave } from "./flags";
 import { chisel, LANDMARKS } from "./landmarks";
 import { SPRITES } from "./sprites";
 
 /**
  * Runs the page inside root and returns a function that stops it.
- * places: [name, longitude, latitude, start of the leg], newest first.
+ * places: [name, longitude, latitude, start of the leg, country], newest first.
  * commands: rows of the Raycast window. onSection: called with the section on show.
  */
 export function startDots(
@@ -59,20 +60,26 @@ export function startDots(
             pr,
             mk(
                 gl.VERTEX_SHADER,
-                "attribute vec4 d;uniform vec3 u;varying float r,c;void main(){gl_Position=vec4(d.x/u.x*2.-1.,1.-d.y/u.y*2.,0.,1.);r=max(.35,u.z*(.1+.31*d.z));c=d.w;gl_PointSize=2.*r+2.;}",
+                "attribute vec4 d;uniform vec3 u,k[" +
+                    PALETTE.length +
+                    "];varying float r;varying vec3 c;void main(){gl_Position=vec4(d.x/u.x*2.-1.,1.-d.y/u.y*2.,0.,1.);r=max(.35,u.z*(.1+.31*d.z));c=k[int(d.w+.5)];gl_PointSize=2.*r+2.;}",
             ),
         );
         gl.attachShader(
             pr,
             mk(
                 gl.FRAGMENT_SHADER,
-                "precision mediump float;varying float r,c;void main(){float a=clamp(r+.5-length(gl_PointCoord-.5)*(2.*r+2.),0.,1.);gl_FragColor=vec4(mix(vec3(.945,.937,.914),vec3(.949,.627,.549),c),a);}",
+                "precision mediump float;varying float r;varying vec3 c;void main(){float a=clamp(r+.5-length(gl_PointCoord-.5)*(2.*r+2.),0.,1.);gl_FragColor=vec4(c,a);}",
             ),
         );
         gl.linkProgram(pr);
         gl.useProgram(pr);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         at = { u: gl.getUniformLocation(pr, "u") };
+        gl.uniform3fv(
+            gl.getUniformLocation(pr, "k"),
+            PALETTE.flat().map((v) => v / 255),
+        );
         const d = gl.getAttribLocation(pr, "d");
         gl.enableVertexAttribArray(d);
         gl.vertexAttribPointer(d, 4, gl.FLOAT, false, 0, 0);
@@ -114,7 +121,7 @@ export function startDots(
         narrow,
         clear = 0, // first free row under the text
         top0 = 0; // P = pitch in px, top0 = the same, but always leaving some room on phones
-    let L, C, T, TC, mask; // picture level, coral flag, dot target, its coral flag, text mask
+    let L, C, T, TC, mask; // picture level, colour (0 white, 1 coral, the rest in PALETTE), dot target, its colour, text mask
     let px, py, vx, vy, b, cell, coral, sx, sy, wait;
     let scene = 0,
         cloud = 0,
@@ -202,14 +209,14 @@ export function startDots(
 
     let dots, DS;
     function stamps(P) {
-        // one sheet of ready-made dots: 11 sizes across, white above coral
+        // one sheet of ready-made dots: 11 sizes across, a row for each colour
         const DS = Math.ceil(P * dpr) + 2,
             dots = document.createElement("canvas"),
             q = dots.getContext("2d");
         dots.width = DS * 11;
-        dots.height = DS * 2;
-        ["#f1efe9", "#f2a08c"].forEach((c, y) => {
-            q.fillStyle = c;
+        dots.height = DS * PALETTE.length;
+        PALETTE.forEach((c, y) => {
+            q.fillStyle = `rgb(${c})`;
             for (let i = 0; i <= 10; i++) {
                 q.beginPath();
                 q.arc(
@@ -682,10 +689,11 @@ export function startDots(
         pick: -1,
         rest: 0,
         up: -1,
+        stood: 0,
         dim: 1,
         fly: null,
         pins: [],
-    }; // up = the place whose landmark stands
+    }; // up = the place whose landmark stands, stood = since when
     const land = Uint8Array.from(atob(SPRITES.land), (c) => c.charCodeAt(0));
     const isLand = (lon, lat) => {
         const i = ((round((lon + 179) / 2) % 180) + 180) % 180,
@@ -2729,7 +2737,7 @@ export function startDots(
 
     let gig = null; // the concert photo at lattice size
     // A landmark stands on X, Y and fits in wd x hg, with its name in dots underneath. With left set, X is its left edge.
-    function monument(t, id, X, Y, wd, hg, left) {
+    function monument(t, id, X, Y, wd, hg, left, room = 0) {
         const [name, wide, tall, , frames] = LANDMARKS[id],
             k = min(hg / tall, wd / wide),
             // it waves for a while, then rests
@@ -2750,7 +2758,7 @@ export function startDots(
             n = span(!narrow || W > 160, name),
             x0 = left
                 ? X + max(0, (n - cw) >> 1)
-                : clamp(X - (cw >> 1), 1 - 4, W - cw + 3),
+                : clamp(X - (cw >> 1), 1 - 4, max(-3, W - cw + 3 - room)),
             y0 = round(Y - ch + base);
         for (let j = 0; j < ch; j++)
             for (let i = 0; i < cw; i++) {
@@ -2766,7 +2774,46 @@ export function startDots(
             ty = min(H - 9, Y + round(4 * k) + 3);
         slab(tx - 3, ty - 2, n + 6, big ? 11 : 9, 0);
         say(big, name, tx, ty, 1.1);
-        return [x0, y0, Y];
+        return [x0, y0, Y, x0 + cw - 4];
+    }
+    // The flag of the country, on a pole planted right beside the landmark. It is hoisted once the landmark stands.
+    const woven = new Map();
+    const banner = (country) => {
+        const high = narrow ? 16 : 22,
+            key = country + high;
+        if (!woven.has(key)) woven.set(key, weave(country, high));
+        return woven.get(key);
+    };
+    function flag(t, country, left, right, foot) {
+        const cloth = banner(country);
+        if (!cloth) return;
+        const { w: wide, h, cells } = cloth,
+            pole = h + (narrow ? 7 : 12),
+            x0 =
+                right + 2 + wide < W
+                    ? right + 1
+                    : left - wide - 2 > 0
+                      ? left - wide - 2
+                      : W - wide - 2,
+            up = still.matches ? 1 : clamp((t - globe.stood - 0.5) / 1.1),
+            top = foot - pole + round((1 - up * (2 - up)) * (pole - h)) + 2,
+            shown = still.matches ? 1 : clamp((t - globe.stood - 0.3) / 0.5);
+        if (!shown) return;
+        slab(x0 - 1, foot - pole - 1, 3, pole + 2, 0);
+        slab(x0, foot - round(pole * shown), 1, round(pole * shown) + 1, 1);
+        if (!up) return;
+        for (let i = 0; i < round(wide * up); i++) {
+            // the cloth is held at the pole and swings more the further it is from it
+            const free = i / wide,
+                a = still.matches ? i * 0.3 : i * 0.3 - t * 4.2,
+                dy = round(sin(a) * 1.7 * free ** 0.7),
+                light = 1.22 + 0.2 * cos(a) * free ** 0.5;
+            lay(x0 + 1 + i, top + dy - 1, 0);
+            lay(x0 + 1 + i, top + dy + h, 0);
+            for (let j = 0; j < h; j++)
+                lay(x0 + 1 + i, top + dy + j, light, cells[j * wide + i]);
+        }
+        slab(x0 + 1 + round(wide * up), top - 1, 1, h + 2, 0);
     }
     // The boar from the GitHub avatar sits beside the link to it, where it has room before the laptop at x1.
     function avatar(x1) {
@@ -3176,13 +3223,16 @@ export function startDots(
                     abs(globe.tl - globe.lon) + abs(globe.tt - globe.lat) > 0.6)
             )
                 return;
+            const room = (banner(PLACES[globe.pick][4])?.w ?? -4) + 4;
             const at = corner
                 ? monument(t, id, x0, H - 15, W * 0.33, tall, true)
-                : monument(t, id, ...spot, R * 1.42, R * 1.06);
+                : monument(t, id, ...spot, R * 1.42, R * 1.06, false, room);
             if (globe.up !== globe.pick) {
                 globe.up = globe.pick;
                 globe.fly = [spot, at];
+                globe.stood = t;
             }
+            flag(t, PLACES[globe.pick][4], at[0] + 4, at[3], at[2]);
         },
         live(t) {
             // Yen's own photo of a NeciKen show: the visuals crawl, the crowd bobs, the held-up phone films it all.

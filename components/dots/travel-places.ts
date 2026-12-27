@@ -4,8 +4,8 @@ import {
 } from "@/components/ui/flight-airports-utils";
 import type { TravelFlightLeg } from "@/components/travel-data";
 
-/** [name, longitude, latitude, start of the leg that led there] */
-export type Place = [string, number, number, [number, number]];
+/** [name, longitude, latitude, start of the leg that led there, country or region] */
+export type Place = [string, number, number, [number, number], string];
 
 /** Where the trips start, so not places on the list. */
 const HOME_AIRPORTS = ["TPE", "RMQ"];
@@ -22,6 +22,11 @@ const NAMES: Record<string, string> = {
     KUL: "Kuala Lumpur",
 };
 
+/** Names the airport list spells in another way. FLAGS uses these too. */
+const COUNTRIES: Record<string, string> = {
+    "Viet Nam": "Vietnam",
+};
+
 /** Every place in flight.json once, newest first. */
 export function buildPlaces(legs: TravelFlightLeg[]): Place[] {
     const places = new Map<string, Place>();
@@ -34,11 +39,13 @@ export function buildPlaces(legs: TravelFlightLeg[]): Place[] {
                 continue;
             }
             const name = NAMES[end] ?? getAirportInfo(end)?.city ?? end;
+            const country = getAirportInfo(end)?.country ?? "";
             if (!places.has(name)) {
                 places.set(name, [
                     name,
                     ...resolveAirport(end),
                     resolveAirport(start),
+                    COUNTRIES[country] ?? country,
                 ]);
             }
         }
