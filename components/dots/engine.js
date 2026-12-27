@@ -2720,6 +2720,30 @@ export function startDots(
         say(big, name, tx, ty, 1.1);
         return [x0, y0, Y];
     }
+    // The boar from the GitHub avatar sits beside the link to it, where it has room before the laptop at x1.
+    function avatar(x1) {
+        const { w: aw, h: ah } = SPRITES.avatar,
+            u = unpack(SPRITES.avatar),
+            box = (e) => {
+                const range = document.createRange();
+                range.selectNodeContents(e);
+                return range.getBoundingClientRect();
+            },
+            [last] = [...root.querySelectorAll("#portfolio small")].slice(-1),
+            turn = box($("turn")),
+            x0 = round((max(box(last).right, turn.right) + 18) / P),
+            y0 = max(
+                round(turn.bottom / P) - ah + 2,
+                Math.ceil(
+                    (last.closest("li").getBoundingClientRect().bottom + 8) / P,
+                ),
+            );
+        if (x0 + aw + 3 > x1) return;
+        for (let i = 0; i < aw * ah; i++) {
+            const q = i & 1 ? u[i >> 1] >> 4 : u[i >> 1] & 15;
+            if (q) lay(x0 + (i % aw), y0 + floor(i / aw), (q & 7) / 5, q >> 3);
+        }
+    }
     const DRAW = {
         home(t) {
             const k = narrow
@@ -2975,6 +2999,7 @@ export function startDots(
                 screen(seen.up, t);
                 keyboard(seen.flat);
             }
+            if (!narrow) avatar(min(x0, to.cx - lw2 / 2));
         },
         travel(t, dt) {
             const R = narrow
