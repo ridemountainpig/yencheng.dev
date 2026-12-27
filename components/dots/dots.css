@@ -182,32 +182,41 @@ html:has(.dots) body {
 }
 
 .dots #portfolio {
-    max-width: 41vw;
+    max-width: 38vw;
     align-content: start;
 }
 .dots #portfolio ul {
-    margin-top: clamp(18px, 5vh, 56px);
+    margin-top: clamp(12px, 3.6vh, 48px);
     display: grid;
-    gap: clamp(10px, 2.6vh, 28px);
+    gap: clamp(4px, 1.5vh, 24px);
 }
 .dots #portfolio b {
     display: block;
     font-size: clamp(22px, 2.2vw, 32px);
     letter-spacing: -0.02em;
     line-height: 1.2;
-    margin-bottom: 6px;
+    margin-bottom: clamp(0px, 0.5vh, 6px);
 }
 .dots #portfolio small {
     display: block;
     max-width: 42ch;
 }
 
+.dots #portfolio .more a {
+    display: block;
+    width: fit-content;
+    padding: 6px 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--dim);
+}
 .dots #turn {
     justify-self: start;
     background: none;
     border: 0;
     padding: 10px 0;
-    margin-top: clamp(6px, 3vh, 34px);
+    margin-top: clamp(0px, 1.4vh, 16px);
     font-size: 17px;
     cursor: pointer;
     text-decoration: underline;
@@ -641,7 +650,7 @@ html:has(.dots) body {
     }
     .dots #portfolio .r {
         display: block;
-        padding: 7px 0;
+        padding: 4px 0;
     }
     .dots #portfolio b {
         margin: 0;
@@ -773,7 +782,7 @@ html:has(.dots) body {
     }
 }
 /* On a short phone the project list folds up while the laptop is open. */
-@media (max-width: 760px) and (max-height: 720px) {
+@media (max-width: 760px) and (max-height: 860px) {
     .dots.turned #portfolio ul {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -781,5 +790,28 @@ html:has(.dots) body {
     }
     .dots.turned #portfolio small {
         display: none;
+    }
+}
+/* A low desktop window: a tighter list, so that all of it fits beside the laptop. */
+@media (min-width: 761px) and (max-height: 760px) {
+    .dots #portfolio h2 {
+        font-size: 54px;
+    }
+    .dots #portfolio ul {
+        margin-top: 8px;
+        gap: 0;
+    }
+    .dots #portfolio .r {
+        padding: 5px 0;
+    }
+    .dots #portfolio b {
+        font-size: 19px;
+    }
+    .dots #portfolio small {
+        font-size: 14px;
+    }
+    .dots #turn {
+        margin: 0;
+        padding: 6px 0;
     }
 }

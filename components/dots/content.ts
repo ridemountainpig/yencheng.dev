@@ -6,6 +6,11 @@ const POST = "https://blog.yencheng.dev/blog";
 /** The laptop on the Work page opens these in the same order, so a new one needs a picture in engine.js too. */
 export const PROJECTS = [
     {
+        name: "svgl-react",
+        href: "https://github.com/ridemountainpig/svgl-react",
+        about: "Brand logos as typed React components.",
+    },
+    {
         name: "Subflow",
         href: "https://subflow.ing/",
         about: "Every subscription and what it costs, in one place.",
@@ -29,6 +34,13 @@ export const PROJECTS = [
 
 /** Newest first. The picture has one flag for each, so a new job needs one in engine.js too. */
 export const JOBS = [
+    {
+        company: "Accton",
+        href: "https://www.accton.com/",
+        role: "Software Engineer",
+        dates: "Nov 2026 – now",
+        about: "Working remotely.",
+    },
     {
         company: "imCloud",
         href: "https://imcloud.co/",

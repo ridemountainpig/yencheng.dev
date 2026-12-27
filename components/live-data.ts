@@ -3,7 +3,7 @@ import liveShowsJson from "@/app/live/live-shows.json";
 type LiveVenueData = {
     name: string;
     city: string;
-    coordinates: [latitude: number, longitude: number];
+    coordinates?: [latitude: number, longitude: number];
 };
 
 export type LiveVenue = LiveVenueData & {

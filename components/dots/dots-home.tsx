@@ -175,6 +175,11 @@ export default function DotsHome({
                                 </div>
                             </li>
                         ))}
+                        <li className="more">
+                            <a href="https://github.com/ridemountainpig">
+                                More on GitHub
+                            </a>
+                        </li>
                     </ul>
                     <button id="turn" type="button" aria-pressed="false">
                         Turn my laptop around

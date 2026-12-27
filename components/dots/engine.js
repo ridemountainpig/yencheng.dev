@@ -111,7 +111,8 @@ export function startDots(
         H,
         N,
         narrow,
-        top0 = 0; // P = pitch in px, top0 = first free row under the text on phones
+        clear = 0, // first free row under the text
+        top0 = 0; // P = pitch in px, top0 = the same, but always leaving some room on phones
     let L, C, T, TC, mask; // picture level, coral flag, dot target, its coral flag, text mask
     let px, py, vx, vy, b, cell, coral, sx, sy, wait;
     let scene = 0,
@@ -226,7 +227,7 @@ export function startDots(
     // Keep dots out from under the words, and find where the free space starts on a phone.
     function measure() {
         mask.fill(0);
-        let low = 0;
+        let end = 0;
         const s = $(IDS[scene]);
         s.classList.remove("long");
         if (s.scrollHeight > s.clientHeight + 2) s.classList.add("long");
@@ -240,7 +241,7 @@ export function startDots(
                 ? [e.getBoundingClientRect()]
                 : range.getClientRects()) {
                 if (!r.width) continue;
-                low = max(low, r.bottom);
+                end = max(end, r.bottom);
                 const pad = 9,
                     x0 = max(0, floor((r.left - pad) / P)),
                     x1 = min(W, Math.ceil((r.right + pad) / P)),
@@ -268,9 +269,10 @@ export function startDots(
                     mask.fill(1, y * W + win.x0 + 1, y * W + win.x1);
             for (const x of [win.x0 + 1, win.x1 - 1])
                 for (const y of [win.y0 + 1, win.y1 - 1]) mask[y * W + x] = 0;
-            low = r.bottom + 6;
+            end = r.bottom + 6;
         }
-        top0 = min(H * 0.72, low / P + 4);
+        clear = end / P + 4;
+        top0 = min(H * 0.72, clear);
     }
 
     /* ---------- drawing helpers, all in lattice cells ---------- */
@@ -1585,6 +1587,7 @@ export function startDots(
         q: 0,
         to: 0,
         drag: false,
+        edge: null, // once open: its right edge at the hinge and at the front, in px
         shift: 0, // how far the free space moved when the list folded up
         x: 0,
         y: 0,
@@ -1990,72 +1993,106 @@ export function startDots(
             }
         badge(flat);
     }
-    // Bottom left: the upright "inside" sticker, larger than life so that the Raycast mark can be read.
-    function badge(flat) {
-        const y0 = round(flat(0, 0.625)[1]),
-            h = min(62, round(flat(0, 0.97)[1]) - y0),
-            bw = max(27, round(h * 0.84)),
-            x0 = round(flat(-0.437, 0.8)[0]);
-        if (h < 19) return;
-        const strip = 9,
-            cut = h - strip - 2,
-            n = min(cut - 3, bw - 6), // the mark is n dots square
-            mx = x0 + ((bw - n) >> 1),
-            my = y0 + 2 + ((cut - 1 - n) >> 1);
-        soft(x0 - 1, y0 - 1, bw + 2, h + 2, 0);
-        soft(x0, y0, bw, h, SOLID);
-        soft(x0 + 2, y0 + 2, bw - 4, h - 4, 0);
-        for (let x = 3; x < bw - 3; x++) {
-            const top = cut + round(1.6 * (1 - ((2 * x) / bw - 1) ** 2));
-            for (let y = top; y < h - 3; y++) lay(x0 + x, y0 + y, SOLID);
-        }
-        rayMark(n).forEach((v, i) => {
-            if (v > 0.2) lay(mx + (i % n), my + floor(i / n), 1.7 * v);
+    // Bottom left: the "inside" sticker. It lies flat on the palm rest, so it leans and shortens with it.
+    const STUCK = { x: -0.43, w: 0.106, v: 0.65, h: 0.255 }; // across the deck and down it
+    let label = null;
+    function sticker() {
+        // drawn upright at 8 px a unit, 26 x 32 units
+        const q = document.createElement("canvas").getContext("2d", {
+            willReadFrequently: true,
         });
-        let q = x0 + ((bw - 21) >> 1);
-        for (const [cw, s] of INSIDE) {
-            for (let i = 0; i < s.length; i++)
-                if (s[i] === "1")
-                    lay(q + (i % cw), y0 + h - 9 + floor(i / cw), 0);
-            q += cw + 1;
-        }
+        q.canvas.width = 208;
+        q.canvas.height = 256;
+        q.scale(8, 8);
+        q.fillStyle = "#fff";
+        q.beginPath();
+        q.roundRect(0, 0, 26, 32, 2.4);
+        q.fill();
+        q.fillStyle = "#000";
+        q.beginPath();
+        q.roundRect(1.6, 1.8, 22.8, 28.4, 1);
+        q.fill();
+        q.fillStyle = "#fff";
+        q.fillRect(2.6, 21.8, 20.8, 7.4);
+        q.translate(3.4, 2.3);
+        q.scale(19.2 / 28, 19.2 / 28);
+        q.fill(RAY, "evenodd");
+        return q.getImageData(0, 0, 208, 256).data;
     }
-    // Raycast's own mark on an n x n grid, each dot as big as the share of its cell that the shape covers.
-    const marks = new Map();
-    function rayMark(n) {
-        if (!marks.has(n)) {
-            const q = document.createElement("canvas").getContext("2d"),
-                k = 28 / n;
-            marks.set(
-                n,
-                Array.from({ length: n * n }, (_, i) => {
-                    let hits = 0;
-                    for (let j = 0; j < 16; j++)
-                        if (
-                            q.isPointInPath(
-                                RAY,
-                                ((i % n) + ((j % 4) + 0.5) / 4) * k,
-                                (floor(i / n) + (floor(j / 4) + 0.5) / 4) * k,
-                                "evenodd",
-                            )
-                        )
-                            hits++;
-                    return hits / 16;
-                }),
-            );
+    function badge(flat) {
+        label ??= sticker();
+        const { x, w: wide, v, h } = STUCK,
+            y0 = round(flat(0, v)[1]),
+            y1 = round(flat(0, v + h)[1]);
+        if (y1 - y0 < 12) return;
+        const down = (y) => {
+            // how far down the sticker a row of dots is
+            let a = v - 0.1,
+                b = v + h + 0.1;
+            for (let i = 0; i < 14; i++) {
+                const m = (a + b) / 2;
+                if (flat(0, m)[1] < y) a = m;
+                else b = m;
+            }
+            return (a - v) / h;
+        };
+        const S = 5,
+            rows = Array.from({ length: (y1 - y0) * S }, (_, i) => {
+                const b = down(y0 + (i + 0.5) / S);
+                return [b, flat(x, v + b * h)[0], flat(x + wide, v + b * h)[0]];
+            });
+        for (let y = y0; y < y1; y++) {
+            const part = rows.slice((y - y0) * S, (y - y0 + 1) * S),
+                [, l, r] = part[S >> 1];
+            for (let X = floor(l) - 1; X <= r + 1; X++) {
+                let on = 0,
+                    lit = 0;
+                for (const [b, p, q] of part)
+                    for (let i = 0; i < S; i++) {
+                        const a = (X + (i + 0.5) / S - p) / (q - p);
+                        if (a < 0 || a >= 1 || b < 0 || b >= 1) continue;
+                        on++;
+                        lit +=
+                            label[(floor(b * 256) * 208 + floor(a * 208)) * 4] /
+                            255;
+                    }
+                const c = lit / (S * S);
+                if (on > (S * S) / 2 || c > 0.2)
+                    lay(X, y, c > 0.2 ? 1.7 * c : 0);
+            }
         }
-        return marks.get(n);
+        // the word is set by hand, each row shifted along the slant
+        const low = round(flat(0, v + (h * 25.5) / 32)[1]) - 2;
+        if (flat(x + wide, v)[0] - flat(x, v)[0] < 27) return;
+        for (let j = 0; j < 5; j++) {
+            const b = v + h * down(low + j + 0.5);
+            let q = round((flat(x, b)[0] + flat(x + wide, b)[0]) / 2 - 10.5);
+            for (const [cw, s] of INSIDE) {
+                for (let i = 0; i < cw; i++)
+                    if (s[j * cw + i] === "1") lay(q + i, low + j, 0);
+                q += cw + 1;
+            }
+        }
     }
     // The screen opens Yen's projects in turn: type the name, press return, look at it for a while.
-    const APPS = ["SUBFLOW", "THREADS ANALYTICS", "PERSPACE", "FLIGHTCN"], // in the order of the list
+    const APPS = [
+            "SVGL-REACT",
+            "SUBFLOW",
+            "THREADS ANALYTICS",
+            "PERSPACE",
+            "FLIGHTCN",
+        ], // in the order of the list
         TURN = 9;
+    const mod = (i) => ((i % APPS.length) + APPS.length) % APPS.length;
     const ICON = [
+        "##.##/##.##/...../##.#./##.##",
         ".###./#..../.###./....#/.###.",
         "...../.#..#/#.#.#/#..#./.....",
         "##.../#####/#...#/#...#/#####",
         "..#../..#../#####/..#../.###.",
     ];
     const ICON9 = [
+        "####.####/####.####/####.####/####.####/........./####...#./####..###/####...#./####.....",
         "...####../..#..##../.#....#../.##...../..#####../.....##./..#....#./..##..#../..####...",
         "......#../.....#.#./.....#.#./.#...#.#./#.#..#.#./#.#.#...#/#..#....#/#......../.........",
         "####...../#...#..../#########/#.......#/#..###..#/#..#.#..#/#..###..#/#.......#/#########",
@@ -2071,7 +2108,7 @@ export function startDots(
             big = sw >= 200 && sh >= 84,
             bar = big ? 11 : 7;
         const s = t - lap.t0,
-            n = floor(s / TURN) & 3,
+            n = mod(floor(s / TURN)),
             q = ((s % TURN) + TURN) % TURN,
             name = APPS[n],
             typed = clamp(
@@ -2163,7 +2200,7 @@ export function startDots(
             slab(x - 1, y - 1, bw + 2, bh + 2, 0);
             frame1(x, y, bw, bh, 0.6);
             if (open === 1)
-                [subflow, threads, perspace, flights][n](
+                [logos, subflow, threads, perspace, flights][n](
                     x + (big ? 5 : 3),
                     y + (big ? 5 : 3),
                     bw - (big ? 10 : 6),
@@ -2177,7 +2214,7 @@ export function startDots(
         const rh = big ? 13 : 9,
             head = big ? 16 : 11,
             bw = min(sw - 8, big ? 168 : 118),
-            rows = min(4, floor((sh - head - 5) / rh)),
+            rows = min(APPS.length, floor((sh - head - 5) / rh)),
             bh = head + 4 + rows * rh,
             x = x0 + ((sw - bw) >> 1),
             y = y0 + max(1, (sh - bh) >> 1),
@@ -2190,10 +2227,10 @@ export function startDots(
         else say(big, "SEARCH", x + 9, ty, 0.35);
         if (t % 1 < 0.6 || text)
             slab(x + 6 + text.length * cw, ty - 1, 1, big ? 9 : 7, 1.2, 1);
-        const order = [0, 1, 2, 3].map((i) => (n + i) & 3),
+        const order = APPS.map((_, i) => mod(n + i)),
             list = text
                 ? order.slice(0, text.length > 1 ? 1 : 2)
-                : [0, 1, 2, 3];
+                : APPS.map((_, i) => i);
         list.slice(0, rows).forEach((a, i) => {
             const yy = y + head + 1 + i * rh,
                 on = i === 0,
@@ -2203,6 +2240,79 @@ export function startDots(
             say(big, APPS[a], x + (big ? 20 : 15), yy + (big ? 3 : 2), v);
             if (on) art(MARK.ret, x + bw - 13, yy + (big ? 3 : 2), 0);
         });
+    }
+    // svgl-react: a sheet of brand logos, and the tag that puts the marked one on a page.
+    const LOGOS = [
+        ["Raycast"],
+        ["Github", "#...#/#####/#.#.#/#####/.###."],
+        ["Discord", ".#.#./#####/#.#.#/#####/#...#"],
+        ["Notion", "#...#/##..#/#.#.#/#..##/#...#"],
+        ["Vercel", "...../..#../.###./#####/....."],
+        ["X", "#...#/.#.#./..#../.#.#./#...#"],
+        ["Microsoft", "##.##/##.##/...../##.##/##.##"],
+        ["Stripe", ".####/#..../.###./....#/####."],
+    ];
+    function logos(x, y, bw, bh, s, big) {
+        const foot = big ? 15 : 9,
+            cols = 4,
+            cw = floor(bw / cols),
+            ch = floor((bh - foot) / 2),
+            z = max(1, floor(min(cw - 8, ch - 6) / 6)),
+            on = floor(max(0, s) / 1.1) % LOGOS.length;
+        LOGOS.forEach(([, pic], i) => {
+            if (s < i * 0.07) return;
+            const X = x + (i % cols) * cw,
+                Y = y + floor(i / cols) * ch,
+                here = i === on,
+                size = 5 * z,
+                px = X + ((cw - 2 - size) >> 1),
+                py = Y + ((ch - 2 - size) >> 1);
+            if (here) soft(X, Y, cw - 2, ch - 2, SOLID, 1);
+            else frame1(X, Y, cw - 2, ch - 2, 0.35);
+            if (pic) art(pic, px, py, here ? 0 : 1.1, 0, z);
+            else
+                rayMark(size).forEach((v, j) => {
+                    if (v > 0.2)
+                        lay(
+                            px + (j % size),
+                            py + floor(j / size),
+                            here ? (v > 0.5 ? 0 : SOLID) : 1.3 * v,
+                            here ? 1 : 0,
+                        );
+                });
+        });
+        const tag = LOGOS[on][0].toUpperCase(),
+            ty = y + bh - (big ? 8 : 6),
+            u = big ? 7 : 5,
+            left = big
+                ? "...#./..#../.#.../#..../.#.../..#../...#."
+                : "..#/.#./#../.#./..#",
+            right = big
+                ? ".#.../..#../...#./....#/...#./..#../.#..."
+                : "#../.#./..#/.#./#..";
+        art(left, x + 1, ty, 0.6);
+        say(big, tag, x + 1 + u, ty, 1.15, 1);
+        say(big, "/", x + 4 + u + span(big, tag) + 2, ty, 0.6);
+        art(right, x + 4 + u + span(big, tag) + (big ? 8 : 7), ty, 0.6);
+    }
+    // Raycast's own mark on an n x n grid, each dot as big as the share of its cell that the shape covers.
+    const marks = new Map();
+    function rayMark(n) {
+        if (!marks.has(n)) {
+            const q = document.createElement("canvas").getContext("2d", {
+                willReadFrequently: true,
+            });
+            q.canvas.width = q.canvas.height = n * 8;
+            q.scale((n * 8) / 28, (n * 8) / 28);
+            q.fill(RAY, "evenodd");
+            const d = q.getImageData(0, 0, n * 8, n * 8).data,
+                sum = new Float32Array(n * n);
+            for (let i = 0; i < 64 * n * n; i++)
+                sum[floor(i / (n * 8) / 8) * n + floor((i % (n * 8)) / 8)] +=
+                    d[i * 4 + 3] / 255 / 64;
+            marks.set(n, sum);
+        }
+        return marks.get(n);
     }
     // Subflow's month of payments and its spending ring, after the pictures on Yen's site.
     const PAY = {
@@ -2552,33 +2662,33 @@ export function startDots(
     function inside(flat) {
         // a rough one while the laptop is moving
         const p = (x, v) => g.lineTo(...flat(x, v));
-        for (const [v0, v1, col] of [
-            [0.62, 0.945, "#000"],
-            [0.63, 0.935, w(1)],
-            [0.645, 0.86, "#000"],
+        const { x, w: wide, v, h } = STUCK;
+        for (const [a, b, c, d, col] of [
+            [0, 0, 1, 1, w(1)],
+            [0.07, 0.06, 0.93, 0.72, "#000"],
         ]) {
             g.beginPath();
-            p(-0.44, v0);
-            p(-0.33, v0);
-            p(-0.33, v1);
-            p(-0.44, v1);
+            p(x + a * wide, v + b * h);
+            p(x + c * wide, v + b * h);
+            p(x + c * wide, v + d * h);
+            p(x + a * wide, v + d * h);
             g.fillStyle = col;
             g.fill();
         }
         g.beginPath();
-        p(-0.385, 0.665);
-        p(-0.35, 0.74);
-        p(-0.385, 0.815);
-        p(-0.42, 0.74);
+        p(x + 0.5 * wide, v + 0.1 * h);
+        p(x + 0.86 * wide, v + 0.39 * h);
+        p(x + 0.5 * wide, v + 0.68 * h);
+        p(x + 0.14 * wide, v + 0.39 * h);
         g.fillStyle = w(1);
         g.fill();
     }
 
     let gig = null; // the concert photo at lattice size
-    // The landmark of a place stands on its spot on the globe, with its name in dots underneath.
-    function monument(id, X, Y, R) {
+    // A landmark stands on X, Y and fits in wd x hg, with its name in dots underneath. With left set, X is its left edge.
+    function monument(id, X, Y, wd, hg, left) {
         const [name, wide, tall] = LANDMARKS[id],
-            k = min((R * 1.06) / tall, (R * 1.42) / wide),
+            k = min(hg / tall, wd / wide),
             key = id + round(k * 100);
         if (!carved.has(key)) {
             if (carved.size > 30) carved.clear();
@@ -2589,7 +2699,10 @@ export function startDots(
             carved.set(key, c);
         } // the newest comes last
         const { cw, ch, base, tone, hot } = carved.get(key),
-            x0 = clamp(X - (cw >> 1), 1 - 4, W - cw + 3),
+            n = span(!narrow || W > 160, name),
+            x0 = left
+                ? X + max(0, (n - cw) >> 1)
+                : clamp(X - (cw >> 1), 1 - 4, W - cw + 3),
             y0 = round(Y - ch + base);
         for (let j = 0; j < ch; j++)
             for (let i = 0; i < cw; i++) {
@@ -2601,11 +2714,11 @@ export function startDots(
                 C[y * W + x] = hot[j * cw + i];
             }
         const big = !narrow || W > 160,
-            n = span(big, name),
             tx = clamp(round(x0 + cw / 2 - n / 2), 2, W - n - 3),
             ty = min(H - 9, Y + round(4 * k) + 3);
         slab(tx - 3, ty - 2, n + 6, big ? 11 : 9, 0);
         say(big, name, tx, ty, 1.1);
+        return [x0, y0, Y];
     }
     const DRAW = {
         home(t) {
@@ -2690,9 +2803,10 @@ export function startDots(
             hill((u) => track(max(0, u)) * (narrow ? 0.66 : 0.8), 1, 0.46);
             const at = (u) => H - track(u) * (narrow ? 0.66 : 0.8) * bh,
                 FLAGS = [
-                    ["IMCLOUD", 0.87],
-                    ["SYSTEX", 0.5],
-                    ["SIEMENS", 0.2],
+                    ["ACCTON", 0.87],
+                    ["IMCLOUD", 0.54],
+                    ["SYSTEX", 0.32],
+                    ["SIEMENS", 0.12],
                 ];
             grab();
             for (let i = 0; i < W; i++) {
@@ -2702,7 +2816,7 @@ export function startDots(
                     lay(i, y, 0.9, 1);
                 }
             } // the way up
-            const goal = FLAGS[trail.on][1] - (narrow ? 0.15 : 0.145),
+            const goal = FLAGS[trail.on][1] - 0.13,
                 gap = goal - trail.u,
                 run = abs(gap) > 0.004;
             if (run) trail.back = gap < 0;
@@ -2710,7 +2824,7 @@ export function startDots(
                 ? goal
                 : trail.u + clamp(gap, -dt * 0.3, dt * 0.3);
             if (!run && trail.u > goal - 0.01) trail.back = false;
-            const signs = bh * P > 130; // no room for the names on the smallest phones
+            const signs = bh * P > 175; // no room for the names and the boar on the smallest phones
             FLAGS.forEach(([name, u], i) => {
                 const x = round(X(u)),
                     y = round(at(u)),
@@ -2740,8 +2854,9 @@ export function startDots(
                 say(big, name, tx, ty, on ? 1.2 : 0.7);
             });
             const k = narrow
-                ? min(0.42, (bh * 0.44) / 114)
-                : min(0.5, (bh * 0.36) / 114);
+                ? min(0.34, (bh * 0.4) / 114)
+                : min(0.42, (bh * 0.32) / 114);
+            if (!signs) return;
             sprite(
                 SPRITES.boar,
                 run ? t * 16 : 3,
@@ -2761,7 +2876,7 @@ export function startDots(
                 lw = min(narrow ? W * 0.94 : W * 0.5, room / 1.08),
                 k = lw / 1424,
                 lh = 992 * k,
-                cx = narrow ? W / 2 : W * 0.97 - lw / 2,
+                cx = narrow ? W / 2 : W * 0.895 - lw / 2, // the space on its right turns the page
                 ly = H - lh - 3;
             const near = ptr.x > -999,
                 lean = near
@@ -2770,13 +2885,13 @@ export function startDots(
                 up = near
                     ? clamp((ly - ptr.y / P) / (H * 0.5), -1, 1)
                     : 0.5 * sin(t * 0.8);
-            const lw2 = min(narrow ? W * 0.97 : W * 0.56, room / 0.8),
+            const lw2 = min(narrow ? W * 0.97 : W * 0.52, room / 0.8),
                 tall = min(room, lw2 * 0.98),
                 to = {
                     w: lw2,
                     h: tall,
                     pitch: clamp((tall / lw2 - 0.55) / 0.62, 0.48, 0.68),
-                    cx: narrow ? W / 2 : W * 0.978 - lw2 / 2,
+                    cx: narrow ? W / 2 : W * 0.905 - lw2 / 2,
                 };
             if (p < 0.7) {
                 // ducks behind the laptop as it comes round
@@ -2850,6 +2965,12 @@ export function startDots(
                         lay(x + inner, y, 0);
                         lay(x - inner, y, 0);
                     }
+            lap.edge = seen
+                ? [seen.flat(0.5, 0), seen.flat(0.5, 1)].map((p) => [
+                      p[0] * P,
+                      p[1] * P,
+                  ])
+                : null;
             if (seen) {
                 screen(seen.up, t);
                 keyboard(seen.flat);
@@ -2953,7 +3074,31 @@ export function startDots(
             });
             put(vec(...HOME), 0, 1.2, 1);
             const id = globe.pick < 0 ? "" : PLACES[globe.pick][0],
-                spot = globe.pins[globe.pick];
+                spot = globe.pins[globe.pick],
+                x0 = round(($("places").offsetLeft + 4) / P),
+                tall = H - clear - 19,
+                corner = !narrow && tall * P > 110; // the landmark goes bottom left, under the list, where there is room
+            if (spot && (corner || (!narrow && !LANDMARKS[id]))) {
+                // mark the spot: a ring that keeps opening, and the name of the place
+                const [X, Y] = spot,
+                    a = still.matches ? 0.5 : (t * 0.7) % 1;
+                for (const [q, v] of [
+                    [3.6, 0.9],
+                    [4 + a * 7, 0.9 * (1 - a)],
+                ])
+                    for (let i = 0; i < 48; i++)
+                        lay(
+                            round(X + q * cos((i * PI) / 24)),
+                            round(Y + q * sin((i * PI) / 24)),
+                            v,
+                            1,
+                        );
+                const name = id.toUpperCase(),
+                    n = span(true, name),
+                    tx = X + 9 + n < W ? X + 9 : X - 9 - n;
+                slab(tx - 2, Y - 5, n + 4, 11, 0);
+                type7(name, tx, Y - 3, 1.2, 1);
+            }
             if (
                 !LANDMARKS[id] ||
                 !spot ||
@@ -2961,10 +3106,12 @@ export function startDots(
                     abs(globe.tl - globe.lon) + abs(globe.tt - globe.lat) > 0.6)
             )
                 return;
-            monument(id, ...spot, R);
+            const at = corner
+                ? monument(id, x0, H - 15, W * 0.33, tall, true)
+                : monument(id, ...spot, R * 1.42, R * 1.06);
             if (globe.up !== globe.pick) {
                 globe.up = globe.pick;
-                globe.fly = spot;
+                globe.fly = [spot, at];
             }
         },
         live(t) {
@@ -3347,12 +3494,11 @@ export function startDots(
     }
 
     // A landmark's dots shoot out of its spot on the globe and settle from the ground up.
-    function erect([X, Y]) {
+    // Every dot of the landmark starts at the spot on the globe and flies to its place.
+    function erect([X, Y], [x0, y0, foot]) {
         if (cloud || busy) return;
-        const top = max(8, Y);
-        const { cw, tone, base, ch } = [...carved.values()].pop(),
-            x0 = clamp(X - (cw >> 1), -3, W - cw + 3),
-            y0 = round(Y - ch + base);
+        const top = max(8, foot);
+        const { cw, tone, ch } = [...carved.values()].pop();
         for (let i = 0; i < NA; i++) {
             const c = cell[i];
             if (c >= N || !T[c]) continue;
@@ -3368,7 +3514,7 @@ export function startDots(
             vy[i] = -200 * random();
             b[i] = 0;
             coral[i] = TC[c];
-            wait[i] = (0.85 * max(0, Y - y)) / top + 0.22 * random();
+            wait[i] = (0.85 * max(0, foot - y)) / top + 0.22 * random();
         }
     }
     // Only the dots of the sculpture trade places; the window and the words stay put.
@@ -3840,7 +3986,7 @@ export function startDots(
             if (!cloud) {
                 paint(d);
                 if (globe.fly) {
-                    erect(globe.fly);
+                    erect(...globe.fly);
                     globe.fly = null;
                 }
             }
@@ -3878,7 +4024,10 @@ export function startDots(
             lon += 360 * round((globe.lon - lon) / 360);
             globe.tl = lon;
             globe.tt = clamp(lat * 0.8, -40, 45);
-            if (LANDMARKS[p[0]]) {
+            if (!narrow) {
+                globe.tl = p[1] + 360 * round((globe.lon - p[1]) / 360);
+                globe.tt = clamp(p[2] * 0.7, -40, 45);
+            } else if (LANDMARKS[p[0]]) {
                 const d = ((from[0] - p[1] + 540) % 360) - 180;
                 globe.tl =
                     p[1] +
@@ -3886,7 +4035,7 @@ export function startDots(
                     360 * round((globe.lon - p[1]) / 360);
                 globe.tt = clamp(p[2] + 24, -20, 62);
             }
-        } // the place sits low on the globe, so its landmark has room to rise
+        } // on a phone the place sits low on the globe, so its landmark has room to rise
         if (still.matches && scene === TRAVEL) {
             globe.lon = globe.tl;
             globe.lat = globe.tt;
@@ -3909,7 +4058,7 @@ export function startDots(
         }
     }
     on($("turn"), "click", () => turn(1 - lap.to));
-    root.querySelectorAll("#portfolio li a").forEach((a, i) => {
+    root.querySelectorAll("#portfolio li:not(.more) a").forEach((a, i) => {
         const open = () => {
             if (lap.to) {
                 lap.t0 = clock - i * TURN - 2.5;
@@ -3978,8 +4127,13 @@ export function startDots(
             });
         return best;
     };
-    const onLap = (e) =>
-        e.clientX > lap.x && e.clientX < lap.x + lap.w && e.clientY > lap.y;
+    const onLap = ({ clientX: x, clientY: y }) => {
+        if (x < lap.x || x > lap.x + lap.w || y < lap.y) return false;
+        if (!lap.edge) return true;
+        const [[x0, y0], [x1, y1]] = lap.edge, // beside the screen it is narrower than at the front
+            half = x0 + (x1 - x0) * clamp((y - y0) / (y1 - y0));
+        return abs(x - (lap.x + lap.w / 2)) < half + 4 - (lap.x + lap.w / 2);
+    };
     on(cv, "pointerdown", (e) => {
         if (e.button) return;
         try {
