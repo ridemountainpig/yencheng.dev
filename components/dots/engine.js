@@ -2779,7 +2779,7 @@ export function startDots(
         say(big, name, tx, ty, 1.1);
         return [x0, y0, Y, x0 + cw - 4, min(Y, ty - 3)];
     }
-    // The flag of the country, on a pole planted right beside the landmark. It is hoisted once the landmark stands.
+    // The flag of the country, on a pole planted right beside the landmark. It is hoisted once the landmark stands, with the name of the country above it.
     const woven = new Map();
     const banner = (country) => {
         const high = narrow ? 16 : 22,
@@ -2787,13 +2787,17 @@ export function startDots(
         if (!woven.has(key)) woven.set(key, weave(country, high));
         return woven.get(key);
     };
+    const SHORT = { "United Arab Emirates": "UAE" },
+        short = (country) => (SHORT[country] ?? country).toUpperCase();
     function flag(t, country, left, right, foot) {
         const cloth = banner(country);
         if (!cloth) return;
         const { w: wide, h, cells } = cloth,
             pole = h + (narrow ? 7 : 12),
+            name = short(country),
+            long = span(!narrow, name),
             x0 =
-                right + 2 + wide < W
+                right + 2 + max(wide, long) < W
                     ? right + 1
                     : left - wide - 2 > 0
                       ? left - wide - 2
@@ -2817,6 +2821,10 @@ export function startDots(
                 lay(x0 + 1 + i, top + dy + j, light, cells[j * wide + i]);
         }
         slab(x0 + 1 + round(wide * up), top - 1, 1, h + 2, 0);
+        const tx = min(x0, W - long - 1),
+            ty = foot - pole - (narrow ? 8 : 10);
+        slab(tx - 2, ty - 2, long + 4, narrow ? 9 : 11, 0);
+        say(!narrow, name.slice(0, Math.ceil(name.length * up)), tx, ty, 1.1);
     }
     // The boar from the GitHub avatar sits beside the link to it, where it has room before the laptop at x1.
     function avatar(x1) {
@@ -3226,7 +3234,11 @@ export function startDots(
                     abs(globe.tl - globe.lon) + abs(globe.tt - globe.lat) > 0.6)
             )
                 return;
-            const room = (banner(PLACES[globe.pick][4])?.w ?? -4) + 4;
+            const country = PLACES[globe.pick][4],
+                cloth = banner(country),
+                room = cloth
+                    ? max(cloth.w, span(!narrow, short(country))) + 4
+                    : 0;
             const at = corner
                 ? monument(t, id, x0, H - 15, W * 0.33, tall, true)
                 : monument(t, id, ...spot, R * 1.42, R * 1.06, false, room);
@@ -3235,7 +3247,7 @@ export function startDots(
                 globe.fly = [spot, at];
                 globe.stood = t;
             }
-            flag(t, PLACES[globe.pick][4], at[0] + 4, at[3], at[4]);
+            flag(t, country, at[0] + 4, at[3], at[4]);
         },
         live(t) {
             // Yen's own photo of a NeciKen show: the visuals crawl, the crowd bobs, the held-up phone films it all.
