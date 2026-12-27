@@ -246,6 +246,10 @@ export default function DotsHome({
                             </button>
                         </div>
                         <div id="acts" hidden>
+                            <p>
+                                <span id="subject" />
+                                <small id="sort" />
+                            </p>
                             <button type="button" data-a="0">
                                 <span id="act0">{commands[0].verb}</span>
                                 <kbd>↵</kbd>

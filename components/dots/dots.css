@@ -44,7 +44,8 @@ html:has(.dots) body {
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
 }
-.dots canvas {
+/* Only the backdrop takes every gesture. A canvas inside a list must leave the scrolling to the list. */
+.dots > canvas {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -425,7 +426,7 @@ html:has(.dots) body {
 .dots .list {
     height: min(50vh, 440px);
     margin: 14px 0;
-    padding: 0 8px;
+    padding: 0 6px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -449,12 +450,9 @@ html:has(.dots) body {
     color: #dedbd3;
 }
 .dots .list canvas {
-    position: static;
     flex: none;
     width: 28px;
     height: 28px;
-    touch-action: auto;
-    cursor: inherit;
     opacity: 0.72;
 }
 .dots .list a span {
@@ -468,11 +466,14 @@ html:has(.dots) body {
     white-space: nowrap;
 }
 .dots .list a small {
+    /* it keeps its width, and the name before it gives way */
+    flex: none;
     margin-left: auto;
     white-space: nowrap;
     color: #8f8c85;
 }
-.dots .list a[aria-current] {
+.dots .list a[aria-current],
+.dots #acts button[aria-current] {
     color: var(--ink);
     background: #262523;
 }
@@ -532,15 +533,64 @@ html:has(.dots) body {
 }
 .dots #acts {
     position: absolute;
-    right: 10px;
-    bottom: 56px;
-    width: 250px;
-    padding: 6px;
-    border-radius: 12px;
-    background: #1c1b1a;
-    box-shadow:
-        0 0 0 1px #3a3835,
-        0 18px 40px #000a;
+    right: 6px;
+    bottom: 64px;
+    width: 272px;
+    padding: 10px;
+    background: var(--bg);
+}
+/* The frame of the menu is one dot thick, like the window's, with the corners nipped off. */
+.dots #acts::before,
+.dots #acts::after {
+    --dot: radial-gradient(
+        circle,
+        var(--ink) calc(var(--p, 4px) * 0.4),
+        transparent calc(var(--p, 4px) * 0.5)
+    );
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+.dots #acts::before {
+    inset: 0 var(--p, 4px);
+    background:
+        var(--dot) top / var(--p, 4px) var(--p, 4px) round no-repeat,
+        var(--dot) bottom / var(--p, 4px) var(--p, 4px) round no-repeat;
+}
+.dots #acts::after {
+    inset: var(--p, 4px) 0;
+    background:
+        var(--dot) left / var(--p, 4px) var(--p, 4px) no-repeat round,
+        var(--dot) right / var(--p, 4px) var(--p, 4px) no-repeat round;
+}
+.dots #acts p {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: none;
+    padding: 6px 12px 8px;
+    font-size: 15px;
+}
+.dots #acts p span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.dots #acts p small {
+    flex: none;
+}
+/* While the menu is open the list steps back, and is gone before it reaches the menu. */
+.dots .win.menu .list {
+    pointer-events: none;
+    opacity: 0.4;
+    -webkit-mask-image: linear-gradient(
+        #000,
+        transparent calc(100% - var(--menu) - 10px)
+    );
+    mask-image: linear-gradient(
+        #000,
+        transparent calc(100% - var(--menu) - 10px)
+    );
 }
 .dots #acts button {
     display: flex;
@@ -554,9 +604,6 @@ html:has(.dots) body {
     background: none;
     cursor: pointer;
     text-align: left;
-}
-.dots #acts button[aria-current] {
-    background: #33312e;
 }
 @media (hover: hover) {
     .dots .foot :is(a, button):hover {
@@ -768,6 +815,9 @@ html:has(.dots) body {
         margin-top: 24px;
         max-width: none;
     }
+    .dots .ask {
+        padding-right: 12px;
+    }
     .dots .win input {
         height: 44px;
         font-size: 17px;
@@ -780,7 +830,7 @@ html:has(.dots) body {
     }
     .dots .list a {
         font-size: 16px;
-        padding: 0 8px;
+        padding: 0 10px;
         min-height: 44px;
     }
     .dots .list a i {
@@ -792,7 +842,21 @@ html:has(.dots) body {
     }
     .dots .foot {
         height: 42px;
-        padding: 0 4px 0 12px;
+        padding: 0 2px 0 12px;
+    }
+    /* The button below the list already opens it. */
+    .dots #acts [data-a="0"] {
+        display: none;
+    }
+    .dots #acts {
+        left: 2px;
+        right: 2px;
+        bottom: 58px;
+        width: auto;
+        padding: 10px 6px;
+    }
+    .dots #acts :is(p, button) {
+        padding-inline: 10px;
     }
     .dots #about {
         max-width: none;

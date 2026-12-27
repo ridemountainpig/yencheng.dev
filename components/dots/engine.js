@@ -277,6 +277,7 @@ export function startDots(
                     mask.fill(1, y * W + win.x0 + 1, y * W + win.x1);
             for (const x of [win.x0 + 1, win.x1 - 1])
                 for (const y of [win.y0 + 1, win.y1 - 1]) mask[y * W + x] = 0;
+            $("win").style.setProperty("--p", P + "px");
             end = r.bottom + 6;
         }
         clear = end / P + 4;
@@ -3379,7 +3380,7 @@ export function startDots(
             }
             grab();
             const cx = narrow ? W / 2 : W * 0.245,
-                room = narrow ? H - top0 : H;
+                room = narrow ? H - clear : H; // below the window, however low it ends
             if (glyph === "tea") {
                 const k = narrow
                     ? min(1.5, (room - 3) / 122)
@@ -3398,12 +3399,12 @@ export function startDots(
                 px1 = near ? clamp((ptr.x / P - cx) / W, -1, 1) : 0,
                 py1 = near ? clamp((ptr.y / P - H / 2) / H, -1, 1) : 0;
             const R = narrow
-                ? min(room * 0.43, W * 0.36)
+                ? min((room - 4) * 0.46, W * 0.36)
                 : min(H * 0.37, W * 0.2);
             solid(
                 glyph,
                 cx,
-                (narrow ? top0 + room * 0.49 : H * 0.5) + sin(t * 1.1) * 1.5,
+                (narrow ? clear + room * 0.5 : H * 0.5) + sin(t * 1.1) * 1.5,
                 R,
                 0.5 * sin(t * 0.75) + px1 * 0.35,
                 0.16 * sin(t * 0.5) - py1 * 0.3,
@@ -3799,11 +3800,21 @@ export function startDots(
     function menu(on) {
         $("acts").hidden = !on;
         $("more").setAttribute("aria-expanded", on);
+        $("win").classList.toggle("menu", on);
         if (on) {
-            act = 0;
+            const { name, kind } = hits[sel];
+            $("subject").textContent = name;
+            $("sort").textContent = kind;
+            $("win").style.setProperty("--menu", $("acts").offsetHeight + "px");
+            act = shown()[0];
             lightAct();
         }
     }
+    // The numbers of the actions on show: a phone leaves out the first, which has its own button.
+    const shown = () =>
+        [...$("acts").querySelectorAll("button")]
+            .filter((e) => e.offsetParent)
+            .map((e) => +e.dataset.a);
     const lightAct = () =>
         $("acts")
             .querySelectorAll("button")
@@ -3832,9 +3843,10 @@ export function startDots(
             lightAct();
         }
     });
+    let closing = false; // this press closes the menu, so the row under it stays put
     on(window, "pointerdown", (e) => {
-        if (!$("acts").hidden && !e.target.closest?.("#acts,#more"))
-            menu(false);
+        closing = !$("acts").hidden && !e.target.closest?.("#acts,#more");
+        if (closing) menu(false);
     });
     function search() {
         const s = $("ask").value.trim(),
@@ -3909,7 +3921,8 @@ export function startDots(
     });
     on($("cmds"), "click", (e) => {
         const a = e.target.closest("a");
-        if (a && +a.dataset.i !== sel) {
+        if (closing) e.preventDefault();
+        else if (a && +a.dataset.i !== sel) {
             e.preventDefault();
             choose(+a.dataset.i);
         }
@@ -3927,9 +3940,9 @@ export function startDots(
             // the menu has the keys while it is open
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
-                act =
-                    (act + (e.key === "ArrowDown" ? 1 : ACTS.length - 1)) %
-                    ACTS.length;
+                const all = shown(),
+                    step = e.key === "ArrowDown" ? 1 : all.length - 1;
+                act = all[(all.indexOf(act) + step) % all.length];
                 lightAct();
                 return true;
             }
@@ -4271,6 +4284,10 @@ export function startDots(
     };
     on(cv, "pointerdown", (e) => {
         if (e.button) return;
+        if (!$("acts").hidden) {
+            menu(false); // a tap beside the menu only closes it
+            return;
+        }
         try {
             cv.setPointerCapture(e.pointerId);
         } catch {}
@@ -4420,7 +4437,10 @@ export function startDots(
             list.classList.toggle("start", list.scrollTop < 4);
         };
         on(list, "scroll", fade, { passive: true });
-        fade();
+        // the list has no height until its page is on show
+        const watch = new ResizeObserver(fade);
+        watch.observe(list);
+        signal.addEventListener("abort", () => watch.disconnect());
     }
     let wheelAt = 0;
     on(
