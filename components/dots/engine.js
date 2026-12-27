@@ -1,6 +1,7 @@
 // The whole window is one lattice of dots. Each scene paints a tiny greyscale picture, one pixel per
 // lattice cell; ordered dithering turns it into dots. On a scene change every lit dot is thrown into a
 // cloud and then flies to a cell of the next picture.
+import { FACE, FONT } from "./faces";
 import { chisel, LANDMARKS } from "./landmarks";
 import { SPRITES } from "./sprites";
 
@@ -232,7 +233,7 @@ export function startDots(
         s.classList.remove("long");
         if (s.scrollHeight > s.clientHeight + 2) s.classList.add("long");
         const els = s.querySelectorAll(
-            "h1 span,h2,section>p,#portfolio li,#writing li,#about li,#about h3,.links,.places,#turn,#shows",
+            "h1 span,h2,section>p,#portfolio li,#writing li,#about li,#about h3,.links,.places,.years,#turn,#shows",
         );
         for (const e of els) {
             const range = document.createRange();
@@ -1825,14 +1826,6 @@ export function startDots(
             }),
         );
     const SOLID = 1.6;
-    const FONT = Object.fromEntries(
-        "A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N75555 O25552 P65644 Q25573 R65655 S34216 T72222 U55557 V55522 W55775 X55255 Y55222 Z71247 075557 126227 271747 371317 455711 574717 674757 771111 875757 975717 :02020 .00002 ,00024 -00700 =07070 /11244 ;02024 [64446 ]31113 '22000 `42000 \\44211"
-            .split(" ")
-            .map((e) => [
-                e[0],
-                [...e.slice(1)].map((n) => (8 + +n).toString(2).slice(1)),
-            ]),
-    );
     const type = (s, x, y, v, c) => {
         for (const q of s) {
             FONT[q]?.forEach((r, j) => {
@@ -1842,18 +1835,6 @@ export function startDots(
             x += 4;
         }
     };
-    // The larger 5 x 7 face, stored as five columns a letter.
-    const FACE = Object.fromEntries(
-        "03E5149453E 100427F4000 27249494946 32141494D33 41814127F10 52745454539 63C4A494931 74121110907 83649494936 9464949291E A7C1211127C B7F49494936 C3E41414122 D7F4141413E E7F49494941 F7F09090901 G3E41415173 H7F0808087F I00417F4100 J2040413F01 K7F08142241 L7F40404040 M7F020C027F N7F0408107F O3E4141413E P7F09090906 Q3E4151215E R7F09192946 S2649494932 T01017F0101 U3F4040403F V1F2040201F W3F4038403F X6314081463 Y0304780403 Z6159494543 `0001020400 -0808080808 =1414141414 [007F414100 ]0041417F00 \\0204081020 ;0040340000 '0000070000 ,0050300000 .0060600000 /2010080402 :0036360000"
-            .split(" ")
-            .map((e) => [
-                e[0],
-                e
-                    .slice(1)
-                    .match(/../g)
-                    .map((h) => parseInt(h, 16)),
-            ]),
-    );
     const type7 = (s, x, y, v, c, z = 1) => {
         for (const q of s) {
             FACE[q]?.forEach((col, i) => {
@@ -4329,7 +4310,7 @@ export function startDots(
     on(document.documentElement, "pointerleave", () => {
         ptr.x = ptr.y = -9999;
     });
-    // The list of shows scrolls up and down; a sideways swipe or a tap on it still turns the page.
+    // The list of shows scrolls up and down; a sideways swipe or a tap between the tickets still turns the page.
     {
         let from = null;
         const list = $("shows");
@@ -4351,8 +4332,10 @@ export function startDots(
                 return;
             const dx = e.clientX - a.x,
                 dy = e.clientY - a.y;
-            if (hypot(dx, dy) < 9) go(scene + (e.clientX < vw / 2 ? -1 : 1));
-            else if (
+            if (hypot(dx, dy) < 9) {
+                if (!e.target.closest(".ticket"))
+                    go(scene + (e.clientX < vw / 2 ? -1 : 1));
+            } else if (
                 e.pointerType !== "mouse" &&
                 abs(dx) > 50 &&
                 abs(dx) > abs(dy)
@@ -4402,7 +4385,10 @@ export function startDots(
         }
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (scene === RAYCAST && !busy && paletteKey(e)) return;
-        if (document.activeElement === $("shows") && /Up|Down/.test(e.key))
+        if (
+            $("shows").contains(document.activeElement) &&
+            /Up|Down/.test(e.key)
+        )
             return;
         const d = {
             ArrowRight: 1,

@@ -1,10 +1,11 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { JOBS, POSTS, PROJECTS, type Command } from "@/components/dots/content";
+import Tickets, { type Show } from "@/components/dots/tickets";
 import type { Place } from "@/components/dots/travel-places";
 import {
     HOME_SECTION_LABELS,
@@ -14,21 +15,13 @@ import {
 } from "@/lib/home-sections";
 import "./dots.css";
 
-export type ShowRow = {
-    year: string;
-    day: string;
-    name: string;
-    /** Venue and city. */
-    place: string;
-};
-
 interface DotsHomeProps {
     /** Section the route points at. */
     initialSection: HomeSection;
     /** Document title of each section. */
     titles: Record<HomeSection, string>;
     places: Place[];
-    shows: ShowRow[];
+    shows: Show[];
     since: string;
     flights: number;
     distanceKm: number;
@@ -211,28 +204,10 @@ export default function DotsHome({
                 <section {...page("live")}>
                     <h2>Live shows</h2>
                     <p>
-                        {shows.length} shows since {since}. Scroll the list to
-                        go back to the first.
+                        {shows.length} shows since {since}. Tap a ticket to turn
+                        it over.
                     </p>
-                    <ul
-                        className="rows"
-                        id="shows"
-                        tabIndex={0}
-                        aria-label="Every show, newest first"
-                    >
-                        {shows.map((show, i) => (
-                            <Fragment key={show.year + show.day + show.name}>
-                                {show.year !== shows[i - 1]?.year && (
-                                    <li className="year">{show.year}</li>
-                                )}
-                                <li className="r">
-                                    <small>{show.day}</small>
-                                    <b>{show.name}</b>
-                                    <small>{show.place}</small>
-                                </li>
-                            </Fragment>
-                        ))}
-                    </ul>
+                    <Tickets shows={shows} />
                 </section>
 
                 <section {...page("raycast")}>

@@ -258,7 +258,7 @@ html:has(.dots) body {
 
 .dots #live {
     max-width: 42vw;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     align-content: stretch;
 }
 .dots #live p {
@@ -295,21 +295,90 @@ html:has(.dots) body {
 .dots #shows.end {
     --z: 0px;
 }
-.dots #shows .year {
-    padding: 14px 0 2px;
-    color: var(--hot);
+.dots .years {
+    display: flex;
+    gap: 22px;
+    margin-top: clamp(6px, 1.4vh, 14px);
+}
+.dots .years button {
+    padding: 8px 0;
     font-size: 15px;
+    color: var(--dim);
 }
-.dots #shows .year:first-child {
-    padding-top: 0;
+.dots .years button[aria-current] {
+    color: var(--hot);
 }
-.dots #live .r {
-    grid-template-columns: 62px minmax(0, 1fr);
-    padding: 6px 0;
-    line-height: 1.35;
+.dots #shows li + li {
+    margin-top: 10px;
 }
-.dots #live .r small:last-child {
-    grid-column: 2;
+/* A ticket is 36 dots high at 3px a dot. Its edge, date and picture are dots; the words are text. */
+.dots .ticket {
+    display: block;
+    width: 100%;
+    height: 108px;
+    perspective: 900px;
+    text-align: left;
+    line-height: 1.28;
+}
+.dots .ticket:focus-visible {
+    outline-offset: -2px;
+    border-radius: 9px;
+}
+.dots .ticket .card {
+    display: block;
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.dots .ticket[aria-pressed="true"] .card {
+    transform: rotateX(180deg);
+}
+.dots .ticket .side {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 90px 0 102px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+.dots .ticket .side + .side {
+    transform: rotateX(180deg);
+}
+.dots .ticket canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.dots .ticket b {
+    font-size: 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+.dots .ticket small {
+    font-size: 14px;
+}
+.dots .ticket .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+@media (hover: hover) {
+    .dots .ticket:hover b,
+    .dots .years button:hover {
+        color: var(--hot);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dots .ticket .card {
+        transition: none;
+    }
 }
 
 .dots #raycast {
@@ -612,6 +681,12 @@ html:has(.dots) body {
 }
 
 @media (max-width: 1100px) {
+    .dots #live {
+        max-width: 56vw;
+    }
+    .dots #shows {
+        max-width: 400px;
+    }
     .dots #about .r {
         display: block;
         padding: 5px 0;
@@ -665,15 +740,21 @@ html:has(.dots) body {
     }
     .dots #live {
         align-content: start;
-        grid-template-rows: auto auto auto;
+        grid-template-rows: auto auto auto auto;
     }
     .dots #shows {
         margin-top: 8px;
         max-width: none;
-        height: clamp(140px, 25vh, 210px);
+        height: clamp(172px, 33vh, 300px);
     }
-    .dots #live .r {
-        grid-template-columns: 52px minmax(0, 1fr);
+    .dots .years {
+        margin-top: 2px;
+    }
+    .dots .ticket .side {
+        padding: 0 66px 0 99px;
+    }
+    .dots .ticket b {
+        font-size: 15px;
     }
     .dots #raycast {
         padding-left: var(--pad);

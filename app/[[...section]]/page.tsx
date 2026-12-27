@@ -143,6 +143,13 @@ const DAY = new Intl.DateTimeFormat("en-GB", {
     month: "short",
     timeZone: "UTC",
 });
+const FULL = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+});
 
 function getSection(slug: string | undefined): HomeSection {
     return slug && isHomeSection(slug) ? slug : "home";
@@ -173,7 +180,12 @@ export default async function Home({ params }: PageProps) {
         day: DAY.format(new Date(show.date)).replace("Sept", "Sep"),
         // Festivals go by their own name.
         name: show.artist === "Various Artists" ? show.title : show.artist,
-        place: `${venue.name}, ${venue.city}`,
+        title: show.artist === "Various Artists" ? show.artist : show.title,
+        date: FULL.format(new Date(show.date)),
+        // "Legacy Taipei" already says where it is.
+        place: venue.name.includes(venue.city)
+            ? venue.name
+            : `${venue.name}, ${venue.city}`,
     }));
     const firstShow = LIVE_DASHBOARD.events.at(-1)!.show.date;
 
