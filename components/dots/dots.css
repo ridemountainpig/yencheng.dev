@@ -236,16 +236,28 @@ html:has(.dots) body {
 .dots .places {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 18px;
-    max-width: 430px;
+    gap: 4px 24px;
+    max-width: 520px;
     margin: 12px 0 0 -2px;
+}
+.dots .places small {
+    display: block;
+    height: 14px;
+    padding-left: 2px;
+    font-size: 12px;
+    line-height: 14px;
+    white-space: nowrap;
+    color: var(--dim);
 }
 .dots .places button {
     background: none;
     border: 0;
-    padding: 8px 2px;
+    padding: 3px 2px 8px;
     cursor: pointer;
     font-size: 17px;
+}
+.dots .places button + button {
+    margin-left: 14px;
 }
 .dots .places [aria-pressed="true"] {
     color: var(--hot);
@@ -845,8 +857,14 @@ html:has(.dots) body {
         font-size: 16px;
     }
     .dots .places {
-        gap: 0 14px;
+        gap: 2px 16px;
         margin-top: 6px;
+    }
+    .dots .places button + button {
+        margin-left: 9px;
+    }
+    .dots .places button {
+        font-size: 15.5px;
     }
     .dots nav {
         justify-content: space-between;
@@ -896,5 +914,14 @@ html:has(.dots) body {
     .dots #turn {
         margin: 0;
         padding: 6px 0;
+    }
+}
+/* Japan's five places stay on one line on the smallest phones */
+@media (max-width: 385px) {
+    .dots .places button {
+        font-size: 14px;
+    }
+    .dots .places button + button {
+        margin-left: 5px;
     }
 }

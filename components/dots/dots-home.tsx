@@ -28,6 +28,9 @@ interface DotsHomeProps {
     commands: Command[];
 }
 
+/** Country names too long for the label over a single place. */
+const SHORT: Record<string, string> = { "United Arab Emirates": "UAE" };
+
 /**
  * The words are plain HTML; engine.js draws the dots on the canvas and shows
  * one section at a time. It owns the hidden attributes and the headings'
@@ -46,6 +49,10 @@ export default function DotsHome({
     const root = useRef<HTMLDivElement>(null);
     const section = useRef(initialSection);
     const pathname = usePathname();
+    const countries = [...new Set(places.map((place) => place[4]))].map(
+        (country) =>
+            [country, places.filter((place) => place[4] === country)] as const,
+    );
 
     useEffect(() => {
         let stop: (() => void) | undefined;
@@ -188,15 +195,28 @@ export default function DotsHome({
                         place to see its landmark rise, or drag the globe.
                     </p>
                     <div className="places" id="places">
-                        {places.map(([name], i) => (
-                            <button
-                                key={name}
-                                type="button"
-                                id={`place-${i}`}
-                                aria-pressed="false"
+                        {countries.map(([country, group]) => (
+                            <div
+                                key={country}
+                                role="group"
+                                aria-label={country}
                             >
-                                {name}
-                            </button>
+                                <small aria-hidden="true">
+                                    {country === group[0][0]
+                                        ? ""
+                                        : (SHORT[country] ?? country)}
+                                </small>
+                                {group.map((place) => (
+                                    <button
+                                        key={place[0]}
+                                        type="button"
+                                        id={`place-${places.indexOf(place)}`}
+                                        aria-pressed="false"
+                                    >
+                                        {place[0]}
+                                    </button>
+                                ))}
+                            </div>
                         ))}
                     </div>
                 </section>

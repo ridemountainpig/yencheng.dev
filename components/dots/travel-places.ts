@@ -27,7 +27,7 @@ const COUNTRIES: Record<string, string> = {
     "Viet Nam": "Vietnam",
 };
 
-/** Every place in flight.json once, newest first. */
+/** Every place in flight.json once, newest first, with the places of one country next to each other. */
 export function buildPlaces(legs: TravelFlightLeg[]): Place[] {
     const places = new Map<string, Place>();
     for (const leg of [...legs].reverse()) {
@@ -50,5 +50,9 @@ export function buildPlaces(legs: TravelFlightLeg[]): Place[] {
             }
         }
     }
-    return [...places.values()];
+    const all = [...places.values()],
+        countries = [...new Set(all.map((place) => place[4]))];
+    return countries.flatMap((country) =>
+        all.filter((place) => place[4] === country),
+    );
 }
