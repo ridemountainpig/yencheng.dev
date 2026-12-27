@@ -1,4 +1,4 @@
-// One landmark for each place that has a well-known one. Drawn upright in units: x from the middle, y up from the ground, about 100 tall.
+// One landmark for each place. Drawn upright in units: x from the middle, y up from the ground, about 100 tall.
 // d is a small pen: f fills, l strokes (width in dots), r is a box, o an oval, s a smooth shape. Tones run 0 to 1; HOT + tone is coral.
 const HOT = 10;
 export const LANDMARKS = (() => {
@@ -265,6 +265,231 @@ export const LANDMARKS = (() => {
                 ledge(X, 82, 17.5, 1.5);
                 d.l(1, 1.6, X, 97, X, 103);
                 d.o(1, X, 99.4, 1.5, 1.5);
+            },
+        ],
+        // Asahikawa has no building everyone knows, so it gets a Hokkaido brown bear that has just caught a salmon.
+        Asahikawa: [
+            "HOKKAIDO BROWN BEAR",
+            142,
+            78,
+            (d) => {
+                const at = (p) => p.map((v, i) => (i % 2 ? v : v - 14)),
+                    part = (v, ...p) => {
+                        d.S(0, 2.6, ...at(p));
+                        d.s(v, ...at(p));
+                    },
+                    hair = (...p) => d.L(0, 1.1, ...at(p));
+                const coat = d.g(-64, 0.42, 40, 0.8);
+                // the legs on the far side
+                part(
+                    0.24,
+                    24,
+                    40,
+                    32,
+                    22,
+                    35,
+                    8,
+                    34,
+                    -1,
+                    50,
+                    -1,
+                    51,
+                    3,
+                    44,
+                    7,
+                    44,
+                    20,
+                    40,
+                    40,
+                );
+                part(
+                    0.24,
+                    -34,
+                    32,
+                    -26,
+                    18,
+                    -29,
+                    8,
+                    -28,
+                    -1,
+                    -13,
+                    -1,
+                    -12,
+                    3,
+                    -18,
+                    7,
+                    -15,
+                    18,
+                    -8,
+                    32,
+                );
+                // the body, highest at the shoulders
+                part(
+                    coat,
+                    -53,
+                    38,
+                    -53,
+                    54,
+                    -44,
+                    64,
+                    -28,
+                    65,
+                    -10,
+                    60,
+                    4,
+                    64,
+                    16,
+                    75,
+                    28,
+                    71,
+                    38,
+                    63,
+                    42,
+                    48,
+                    35,
+                    34,
+                    26,
+                    27,
+                    8,
+                    24,
+                    -14,
+                    23,
+                    -28,
+                    26,
+                    -44,
+                    24,
+                );
+                // the near legs
+                part(
+                    coat,
+                    -54,
+                    46,
+                    -54,
+                    28,
+                    -44,
+                    19,
+                    -49,
+                    9,
+                    -48,
+                    -1,
+                    -30,
+                    -1,
+                    -29,
+                    4,
+                    -37,
+                    7,
+                    -35,
+                    16,
+                    -25,
+                    26,
+                    -21,
+                    42,
+                    -36,
+                    54,
+                );
+                part(
+                    coat,
+                    8,
+                    44,
+                    12,
+                    24,
+                    11,
+                    9,
+                    9,
+                    -1,
+                    28,
+                    -1,
+                    29,
+                    4,
+                    24,
+                    8,
+                    25,
+                    22,
+                    32,
+                    42,
+                    20,
+                    56,
+                );
+                d.s(
+                    coat,
+                    ...at([
+                        -50, 34, -52, 54, -36, 62, -18, 52, -20, 36, -32, 30,
+                    ]),
+                );
+                d.s(
+                    coat,
+                    ...at([4, 38, 8, 62, 24, 68, 36, 54, 30, 36, 18, 32]),
+                );
+                for (const x of [-44, -39, -34, 14, 19, 24])
+                    d.l(0, 1, x - 14, 0, x - 14, 2.6);
+                hair(-22, 50, -22, 40, -28, 30);
+                hair(5, 52, 8, 42, 11, 32);
+                hair(12, 66, 18, 62, 20, 55);
+                hair(-8, 34, -2, 31, 4, 32);
+                hair(-40, 54, -34, 55, -30, 51);
+                // ears, then the head
+                for (const [x, y] of [
+                    [17, 75],
+                    [36, 76],
+                ]) {
+                    d.o(0, x, y, 6.6, 6.6);
+                    d.o(0.8, x, y, 5.3, 5.3);
+                    d.o(0.12, x + 0.6, y - 0.4, 2.7, 2.7);
+                }
+                // the salmon
+                const fish = at([
+                    52, 22, 58, 36, 68, 50, 82, 57, 88, 54, 86, 43, 77, 31, 64,
+                    24,
+                ]);
+                d.S(0, 3, ...fish);
+                d.s(HOT + 1, ...fish);
+                const fin = at([59, 30, 46, 31, 50, 24, 49, 16, 61, 25]);
+                d.l(0, 2.4, ...fin);
+                d.f(HOT + 1, ...fin);
+                d.L(0, 1, ...at([77, 53, 79, 47, 84, 45]));
+                d.o(0, 68.5, 51.5, 1.1, 1.1);
+                part(
+                    d.g(14, 0.6, 58, 1),
+                    25,
+                    56,
+                    28,
+                    71,
+                    40,
+                    78,
+                    53,
+                    75,
+                    57,
+                    65,
+                    64,
+                    62.5,
+                    74,
+                    63,
+                    76,
+                    59,
+                    75,
+                    50,
+                    72,
+                    45,
+                    60,
+                    44,
+                    48,
+                    41,
+                    36,
+                    40,
+                    27,
+                    46,
+                );
+                d.L(0, 1.4, ...at([73, 51, 66, 50, 57, 50, 52, 54]));
+                d.o(0, 56.6, 58.8, 3, 2.4);
+                d.o(0, 34, 63.6, 2.3, 2.2);
+                // the river it stands in
+                for (const [a, b, y] of [
+                    [-68, -52, -2],
+                    [-44, -10, -3.4],
+                    [2, 28, -2.4],
+                    [38, 62, -3.4],
+                ])
+                    d.l(0.8, 1, a, y, b, y);
             },
         ],
         Osaka: [
