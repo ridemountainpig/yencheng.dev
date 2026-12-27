@@ -1,0 +1,47 @@
+import {
+    getAirportInfo,
+    resolveAirport,
+} from "@/components/ui/flight-airports-utils";
+import type { TravelFlightLeg } from "@/components/travel-data";
+
+/** [name, longitude, latitude, start of the leg that led there] */
+export type Place = [string, number, number, [number, number]];
+
+/** Where the trips start, so not places on the list. */
+const HOME_AIRPORTS = ["TPE", "RMQ"];
+
+/** Names that differ from the airport's city. LANDMARKS uses these too. */
+const NAMES: Record<string, string> = {
+    NRT: "Tokyo",
+    HND: "Tokyo",
+    KIX: "Osaka",
+    MZG: "Penghu",
+    DPS: "Bali",
+    DAD: "Da Nang",
+    SYD: "Sydney",
+    KUL: "Kuala Lumpur",
+};
+
+/** Every place in flight.json once, newest first. */
+export function buildPlaces(legs: TravelFlightLeg[]): Place[] {
+    const places = new Map<string, Place>();
+    for (const leg of [...legs].reverse()) {
+        for (const [end, start] of [
+            [leg.to, leg.from],
+            [leg.from, leg.to],
+        ]) {
+            if (typeof end !== "string" || HOME_AIRPORTS.includes(end)) {
+                continue;
+            }
+            const name = NAMES[end] ?? getAirportInfo(end)?.city ?? end;
+            if (!places.has(name)) {
+                places.set(name, [
+                    name,
+                    ...resolveAirport(end),
+                    resolveAirport(start),
+                ]);
+            }
+        }
+    }
+    return [...places.values()];
+}

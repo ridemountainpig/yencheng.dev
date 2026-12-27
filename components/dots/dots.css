@@ -1,0 +1,774 @@
+/* The dot-matrix home page. Everything is scoped to .dots, so other pages keep their own styles. */
+html:has(.dots),
+html:has(.dots) body {
+    height: 100%;
+    overflow: hidden;
+    background: #0a0a0a;
+}
+.dots {
+    position: fixed;
+    inset: 0;
+    letter-spacing: normal;
+}
+
+.dots {
+    color-scheme: dark;
+    --bg: #0a0a0a;
+    --ink: #f1efe9;
+    --dim: #a5a29b;
+    --hot: #f2a08c;
+    --nav: 60px;
+    --pad: clamp(20px, 3.4vw, 56px);
+}
+.dots * {
+    box-sizing: border-box;
+    min-width: 0;
+}
+.dots [hidden] {
+    display: none !important;
+}
+.dots {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+}
+.dots {
+    color: var(--ink);
+    font:
+        400 17px/1.5 var(--font-red-hat),
+        "PingFang TC",
+        "Noto Sans TC",
+        "Microsoft JhengHei",
+        system-ui,
+        sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+.dots canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.dots canvas[data-at="next"] {
+    cursor:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M6 16h20M18 8l8 8-8 8' fill='none' stroke='%230a0a0a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6 16h20M18 8l8 8-8 8' fill='none' stroke='%23f1efe9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            16 16,
+        e-resize;
+}
+.dots canvas[data-at="back"] {
+    cursor:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M26 16H6M14 8l-8 8 8 8' fill='none' stroke='%230a0a0a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M26 16H6M14 8l-8 8 8 8' fill='none' stroke='%23f1efe9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            16 16,
+        w-resize;
+}
+.dots canvas[data-at="globe"] {
+    cursor: grab;
+}
+.dots section {
+    position: fixed;
+    inset: 0 0 var(--nav);
+    padding: clamp(20px, 4.4vh, 48px) var(--pad);
+    pointer-events: none;
+    display: grid;
+    align-content: start;
+}
+.dots section.long {
+    overflow-y: auto;
+    pointer-events: auto;
+}
+.dots a,
+.dots button {
+    pointer-events: auto;
+    color: inherit;
+    text-decoration: none;
+    font: inherit;
+}
+.dots h1,
+.dots h2 {
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    font-size: clamp(52px, 9.2vw, 148px);
+}
+.dots h2 {
+    font-size: clamp(46px, 6.6vw, 104px);
+}
+.dots h1 span {
+    display: block;
+    width: max-content;
+}
+.dots p {
+    margin: 0;
+    max-width: 34ch;
+    color: var(--dim);
+    text-wrap: pretty;
+}
+.dots p a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+.dots ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.dots b {
+    font-weight: 500;
+}
+.dots small {
+    font-size: 15px;
+    color: var(--dim);
+}
+.dots .rows .r {
+    display: grid;
+    gap: 0 20px;
+    padding: 9px 0;
+    align-items: baseline;
+}
+.dots .rows b a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    text-decoration-color: #77746d;
+    transition:
+        color 0.15s,
+        text-decoration-color 0.15s;
+}
+@media (hover: hover) {
+    .dots a:hover {
+        color: var(--hot);
+    }
+    .dots .rows b a:hover {
+        text-decoration-color: currentColor;
+    }
+}
+.dots section:focus {
+    outline: 0;
+}
+.dots :focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+.dots #home p {
+    margin-top: clamp(18px, 3.4vh, 36px);
+}
+.dots #home p + p {
+    margin-top: 10px;
+}
+.dots .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    margin-top: 10px;
+}
+.dots .links a {
+    padding: 10px 0;
+}
+@media (min-width: 1100px) {
+    .dots #writing b {
+        font-size: 20px;
+    }
+}
+
+.dots #portfolio {
+    max-width: 41vw;
+    align-content: start;
+}
+.dots #portfolio ul {
+    margin-top: clamp(18px, 5vh, 56px);
+    display: grid;
+    gap: clamp(10px, 2.6vh, 28px);
+}
+.dots #portfolio b {
+    display: block;
+    font-size: clamp(22px, 2.2vw, 32px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+.dots #portfolio small {
+    display: block;
+    max-width: 32ch;
+}
+
+.dots #turn {
+    justify-self: start;
+    background: none;
+    border: 0;
+    padding: 10px 0;
+    margin-top: clamp(6px, 3vh, 34px);
+    font-size: 17px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--dim);
+}
+@media (hover: hover) {
+    .dots #turn:hover {
+        color: var(--hot);
+    }
+}
+
+.dots #travel p {
+    margin-top: clamp(16px, 3vh, 30px);
+}
+.dots .places {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    max-width: 430px;
+    margin: 12px 0 0 -2px;
+}
+.dots .places button {
+    background: none;
+    border: 0;
+    padding: 8px 2px;
+    cursor: pointer;
+    font-size: 17px;
+}
+.dots .places [aria-pressed="true"] {
+    color: var(--hot);
+}
+@media (hover: hover) {
+    .dots .places button:hover {
+        color: var(--hot);
+    }
+}
+
+.dots #live {
+    max-width: 42vw;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
+}
+.dots #live p {
+    margin-top: 16px;
+    max-width: 30ch;
+}
+.dots #shows {
+    --a: 0px;
+    --z: 44px;
+    margin-top: clamp(10px, 2.4vh, 22px);
+    max-width: min(36vw, 430px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #4a4843 transparent;
+    -webkit-mask-image: linear-gradient(
+        transparent,
+        #000 var(--a),
+        #000 calc(100% - var(--z)),
+        transparent
+    );
+    mask-image: linear-gradient(
+        transparent,
+        #000 var(--a),
+        #000 calc(100% - var(--z)),
+        transparent
+    );
+}
+.dots #shows:not(.start) {
+    --a: 28px;
+}
+.dots #shows.end {
+    --z: 0px;
+}
+.dots #shows .year {
+    padding: 14px 0 2px;
+    color: var(--hot);
+    font-size: 15px;
+}
+.dots #shows .year:first-child {
+    padding-top: 0;
+}
+.dots #live .r {
+    grid-template-columns: 62px minmax(0, 1fr);
+    padding: 6px 0;
+    line-height: 1.35;
+}
+.dots #live .r small:last-child {
+    grid-column: 2;
+}
+
+.dots #raycast {
+    padding-left: 50vw;
+    align-content: center;
+}
+.dots .win {
+    position: relative;
+    pointer-events: auto;
+    margin-top: clamp(20px, 3.6vh, 38px);
+    max-width: 640px;
+    padding: 6px 4px;
+}
+.dots .ask {
+    display: flex;
+    align-items: center;
+    padding-right: 18px;
+}
+.dots .ask small {
+    white-space: nowrap;
+}
+.dots .win input {
+    flex: 1;
+    height: 54px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 20px;
+    caret-color: var(--hot);
+}
+.dots .win input:focus {
+    outline: 0;
+}
+.dots .win input::placeholder {
+    color: var(--dim);
+}
+.dots .list {
+    height: min(50vh, 440px);
+    margin: 14px 0;
+    padding: 0 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #4a4843 transparent;
+}
+.dots .list h3 {
+    margin: 0;
+    padding: 10px 12px 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+}
+.dots .list a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 9px;
+    font-size: 17px;
+    color: #dedbd3;
+}
+.dots .list canvas {
+    position: static;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    touch-action: auto;
+    cursor: inherit;
+    opacity: 0.72;
+}
+.dots .list a span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.dots .list a i {
+    font-style: normal;
+    color: #8f8c85;
+    white-space: nowrap;
+}
+.dots .list a small {
+    margin-left: auto;
+    white-space: nowrap;
+    color: #8f8c85;
+}
+.dots .list a[aria-current] {
+    color: var(--ink);
+    background: #262523;
+}
+.dots .list a[aria-current] canvas {
+    opacity: 1;
+}
+.dots .list a[aria-current] :is(i, small) {
+    color: var(--dim);
+}
+.dots .list p {
+    padding: 14px 12px;
+}
+.dots .foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 8px 0 18px;
+    font-size: 15px;
+    color: var(--dim);
+}
+.dots .foot #kind {
+    margin-right: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.dots .foot :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.dots kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 5px;
+    background: #302e2b;
+    color: #cfccc5;
+    font:
+        500 13px/1 var(--font-red-hat),
+        system-ui,
+        sans-serif;
+}
+.dots .foot :is(a, button) kbd:first-of-type {
+    margin-left: 4px;
+}
+.dots #acts {
+    position: absolute;
+    right: 10px;
+    bottom: 56px;
+    width: 250px;
+    padding: 6px;
+    border-radius: 12px;
+    background: #1c1b1a;
+    box-shadow:
+        0 0 0 1px #3a3835,
+        0 18px 40px #000a;
+}
+.dots #acts button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+}
+.dots #acts button[aria-current] {
+    background: #33312e;
+}
+@media (hover: hover) {
+    .dots .foot :is(a, button):hover {
+        background: #262523;
+        color: var(--ink);
+    }
+}
+@media (hover: none) {
+    .dots kbd {
+        display: none;
+    }
+}
+
+.dots #about {
+    max-width: 42vw;
+}
+.dots #about h3 {
+    margin: clamp(16px, 3.6vh, 38px) 0 4px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--hot);
+}
+.dots #about ul + h3 {
+    margin-top: clamp(8px, 2vh, 20px);
+}
+.dots #about .r {
+    grid-template-columns: 148px minmax(0, 1fr);
+    padding: 8px 0;
+}
+.dots #about span {
+    color: var(--dim);
+}
+.dots #about b {
+    color: var(--ink);
+    font-size: 20px;
+    margin-right: 8px;
+}
+.dots #about em {
+    display: block;
+    font-style: normal;
+    font-size: 16px;
+    line-height: 1.45;
+    max-width: 44ch;
+    text-wrap: pretty;
+}
+.dots #about .links {
+    margin-top: clamp(4px, 1.4vh, 14px);
+}
+.dots #about .links a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--dim);
+}
+
+.dots #writing ul {
+    margin-top: clamp(18px, 4vh, 40px);
+    max-width: min(50vw, 720px);
+}
+.dots #writing .r {
+    grid-template-columns: 104px minmax(0, 1fr);
+}
+.dots #writing b a {
+    display: block;
+    width: fit-content;
+}
+.dots #about i {
+    font-style: normal;
+    white-space: nowrap;
+}
+
+.dots nav {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--nav);
+    padding: 0 calc(var(--pad) - 8px);
+    display: flex;
+    align-items: center;
+    gap: clamp(0px, 1.6vw, 24px);
+}
+.dots nav a {
+    white-space: nowrap;
+    padding: 12px 8px;
+    color: var(--dim);
+    font-size: 16px;
+}
+.dots nav a[aria-current] {
+    color: var(--ink);
+}
+.dots nav a[aria-current]::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hot);
+    margin-left: 6px;
+    vertical-align: 2px;
+}
+.dots nav small {
+    margin-left: auto;
+    white-space: nowrap;
+}
+.dots .tip {
+    display: none;
+}
+@media (max-width: 1020px) {
+    .dots nav small {
+        display: none;
+    }
+    .dots .tip {
+        display: inline;
+    }
+}
+.dots section > :not(h1, h2) {
+    transition: opacity 0.3s;
+}
+.dots.loose section > :not(h1, h2) {
+    opacity: 0.12;
+}
+.dots.loose #portfolio li {
+    opacity: 0.12;
+}
+.dots #portfolio li {
+    transition: opacity 0.3s;
+}
+
+@media (max-width: 1100px) {
+    .dots #about .r {
+        display: block;
+        padding: 5px 0;
+    }
+    .dots #about em {
+        font-size: 15px;
+        line-height: 1.35;
+    }
+    .dots #about h3 {
+        margin-top: 14px;
+    }
+    .dots #about .r small {
+        display: block;
+        font-size: 14px;
+    }
+}
+@media (max-width: 760px) {
+    .dots {
+        font-size: 16px;
+    }
+    .dots h1 {
+        font-size: clamp(52px, 17.5vw, 104px);
+    }
+    .dots h2 {
+        font-size: clamp(44px, 14vw, 84px);
+    }
+    .dots #portfolio {
+        max-width: none;
+    }
+    .dots #live {
+        max-width: none;
+    }
+    .dots #portfolio ul {
+        display: block;
+        margin-top: 12px;
+    }
+    .dots #portfolio .r {
+        display: block;
+        padding: 7px 0;
+    }
+    .dots #portfolio b {
+        margin: 0;
+        font-size: 21px;
+    }
+    .dots #portfolio small {
+        max-width: none;
+    }
+    .dots #live p {
+        margin-top: 10px;
+        max-width: none;
+    }
+    .dots #live {
+        align-content: start;
+        grid-template-rows: auto auto auto;
+    }
+    .dots #shows {
+        margin-top: 8px;
+        max-width: none;
+        height: clamp(140px, 25vh, 210px);
+    }
+    .dots #live .r {
+        grid-template-columns: 52px minmax(0, 1fr);
+    }
+    .dots #live .r small:last-child {
+        display: none;
+    }
+    .dots #raycast {
+        padding-left: var(--pad);
+        align-content: start;
+    }
+    .dots .win {
+        margin-top: 24px;
+        max-width: none;
+    }
+    .dots .win input {
+        height: 44px;
+        font-size: 17px;
+        padding: 0 12px;
+    }
+    .dots .list {
+        height: clamp(134px, 30vh, 270px);
+        margin: 10px 0;
+        padding: 0 2px;
+    }
+    .dots .list a {
+        font-size: 16px;
+        padding: 0 8px;
+        min-height: 44px;
+    }
+    .dots .list a i {
+        display: none;
+    }
+    .dots .list canvas {
+        width: 26px;
+        height: 26px;
+    }
+    .dots .foot {
+        height: 42px;
+        padding: 0 4px 0 12px;
+    }
+    .dots #about {
+        max-width: none;
+    }
+    .dots #about .links {
+        position: absolute;
+        right: var(--pad);
+        top: calc(clamp(20px, 4.4vh, 48px) + 3vw);
+        margin: 0;
+    }
+    .dots #about h3 {
+        margin: 10px 0 0;
+    }
+    .dots #about .r {
+        display: block;
+        padding: 5px 0;
+    }
+    .dots #about .r small {
+        display: inline;
+        float: right;
+        font-size: 13px;
+        line-height: 2;
+    }
+    .dots #about span {
+        font-size: 14px;
+    }
+    .dots #about b {
+        font-size: 18px;
+        margin-right: 6px;
+    }
+    .dots #about em {
+        font-size: 15px;
+        line-height: 1.35;
+        max-width: none;
+    }
+    .dots #writing ul {
+        margin-top: 10px;
+        max-width: none;
+    }
+    .dots #writing .r {
+        grid-template-columns: 78px minmax(0, 1fr);
+        padding: 7px 0;
+        line-height: 1.35;
+    }
+    .dots #turn {
+        position: absolute;
+        right: var(--pad);
+        top: calc(clamp(20px, 4.4vh, 48px) + 3vw);
+        margin: 0;
+        font-size: 16px;
+    }
+    .dots .places {
+        gap: 0 14px;
+        margin-top: 6px;
+    }
+    .dots nav {
+        justify-content: space-between;
+        gap: 0;
+    }
+    .dots nav a {
+        padding: 12px 3px;
+        font-size: clamp(13px, 3.75vw, 15px);
+    }
+    .dots nav a[aria-current]::after {
+        display: none;
+    }
+    .dots nav a[aria-current] {
+        color: var(--hot);
+    }
+}
