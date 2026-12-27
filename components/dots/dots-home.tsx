@@ -149,11 +149,6 @@ export default function DotsHome({
                                 <span>
                                     <b>Feng Chia University</b>{" "}
                                     <i>M.S. in Computer Science</i>
-                                    <em>
-                                        Thesis on LLMs that turn user stories
-                                        into API specs. Paper on LLM refactoring
-                                        at ICSeB 2025.
-                                    </em>
                                 </span>
                             </div>
                         </li>
