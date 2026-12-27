@@ -4400,30 +4400,31 @@ export function startDots(
     on(document.documentElement, "pointerleave", () => {
         ptr.x = ptr.y = -9999;
     });
-    // The list of shows scrolls up and down; a sideways swipe or a tap between the tickets still turns the page.
-    {
+    // A box that scrolls lies over the dots; a sideways swipe or a tap beside its own controls still turns the page.
+    function pages(box, own, live = () => true) {
         let from = null;
-        const list = $("shows");
-        on(list, "pointerdown", (e) => {
-            from = { x: e.clientX, y: e.clientY, top: list.scrollTop };
+        on(box, "pointerdown", (e) => {
+            from = live()
+                ? { x: e.clientX, y: e.clientY, top: box.scrollTop }
+                : null;
         });
-        on(list, "pointercancel", () => {
+        on(box, "pointercancel", () => {
             from = null;
         });
-        on(list, "pointerup", (e) => {
+        on(box, "pointerup", (e) => {
             const a = from;
             from = null;
             if (
                 !a ||
                 e.button ||
-                abs(list.scrollTop - a.top) > 3 ||
-                e.offsetX > list.clientWidth
+                abs(box.scrollTop - a.top) > 3 ||
+                e.offsetX > box.clientWidth
             )
                 return;
             const dx = e.clientX - a.x,
                 dy = e.clientY - a.y;
             if (hypot(dx, dy) < 9) {
-                if (!e.target.closest(".ticket"))
+                if (!e.target.closest(own))
                     go(scene + (e.clientX < vw / 2 ? -1 : 1));
             } else if (
                 e.pointerType !== "mouse" &&
@@ -4432,6 +4433,15 @@ export function startDots(
             )
                 go(scene + (dx < 0 ? 1 : -1));
         });
+    }
+    IDS.forEach((id) =>
+        pages($(id), "a,button,.win,#shows", () =>
+            $(id).classList.contains("long"),
+        ),
+    );
+    {
+        const list = $("shows");
+        pages(list, ".ticket");
         const fade = () => {
             list.classList.toggle(
                 "end",

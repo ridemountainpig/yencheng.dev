@@ -82,6 +82,7 @@ html:has(.dots) body {
 .dots section.long {
     overflow-y: auto;
     pointer-events: auto;
+    touch-action: pan-y pinch-zoom;
 }
 .dots a,
 .dots button {
@@ -943,8 +944,60 @@ html:has(.dots) body {
         display: none;
     }
 }
-/* A low desktop window: a tighter list, so that all of it fits beside the laptop. */
+/* The narrowest phones: the date stays clear of the role, and the hint in the search box fits. */
+@media (max-width: 360px) {
+    .dots #about .r small {
+        margin-left: 10px;
+        font-size: 12px;
+        line-height: 2.2;
+    }
+    .dots #about b {
+        font-size: 17px;
+        margin-right: 4px;
+    }
+    .dots #about span {
+        font-size: 13px;
+    }
+    .dots .win input {
+        padding: 0 8px;
+        font-size: 16px;
+    }
+    .dots .foot kbd {
+        display: none;
+    }
+}
+/* A low desktop window: tighter pages, so that all of each one fits without scrolling. */
 @media (min-width: 761px) and (max-height: 760px) {
+    .dots h1 {
+        font-size: min(9.2vw, 16vh);
+    }
+    .dots #about {
+        max-width: 44vw;
+    }
+    .dots #about h2 {
+        font-size: 54px;
+    }
+    .dots #about h3,
+    .dots #about ul + h3 {
+        margin: 1.6vh 0 0;
+    }
+    .dots #about .r {
+        padding: 0.7vh 0;
+    }
+    .dots #about b {
+        font-size: 18px;
+    }
+    .dots #about em {
+        max-width: none;
+        font-size: 15px;
+        line-height: 1.35;
+    }
+    .dots #about .links {
+        margin-top: 0;
+    }
+    .dots .list {
+        height: 42vh;
+    }
     .dots #portfolio h2 {
         font-size: 54px;
     }
