@@ -2076,7 +2076,7 @@ export function startDots(
     }
     // The screen opens Yen's projects in turn: type the name, press return, look at it for a while.
     const APPS = [
-            "SVGL-REACT",
+            "SVGL REACT",
             "SUBFLOW",
             "THREADS ANALYTICS",
             "PERSPACE",

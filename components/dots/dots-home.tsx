@@ -18,7 +18,8 @@ export type ShowRow = {
     year: string;
     day: string;
     name: string;
-    venue: string;
+    /** Venue and city. */
+    place: string;
 };
 
 interface DotsHomeProps {
@@ -135,7 +136,7 @@ export default function DotsHome({
                                             <a href={job.href}>{job.company}</a>
                                         </b>{" "}
                                         {job.role}
-                                        <em>{job.about}</em>
+                                        {job.about && <em>{job.about}</em>}
                                     </span>
                                 </div>
                             </li>
@@ -227,7 +228,7 @@ export default function DotsHome({
                                 <li className="r">
                                     <small>{show.day}</small>
                                     <b>{show.name}</b>
-                                    <small>{show.venue}</small>
+                                    <small>{show.place}</small>
                                 </li>
                             </Fragment>
                         ))}

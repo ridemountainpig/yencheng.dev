@@ -168,12 +168,12 @@ export default async function Home({ params }: PageProps) {
         getRaycastContributionExtensions(),
     ]);
     const travel = buildTravelDashboard(TRAVEL_FLIGHT_LEGS);
-    const shows = LIVE_DASHBOARD.events.map(({ show }) => ({
+    const shows = LIVE_DASHBOARD.events.map(({ show, venue }) => ({
         year: show.date.slice(0, 4),
         day: DAY.format(new Date(show.date)).replace("Sept", "Sep"),
         // Festivals go by their own name.
         name: show.artist === "Various Artists" ? show.title : show.artist,
-        venue: show.venue,
+        place: `${venue.name}, ${venue.city}`,
     }));
     const firstShow = LIVE_DASHBOARD.events.at(-1)!.show.date;
 

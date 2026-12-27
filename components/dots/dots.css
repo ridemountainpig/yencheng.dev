@@ -675,9 +675,6 @@ html:has(.dots) body {
     .dots #live .r {
         grid-template-columns: 52px minmax(0, 1fr);
     }
-    .dots #live .r small:last-child {
-        display: none;
-    }
     .dots #raycast {
         padding-left: var(--pad);
         align-content: start;

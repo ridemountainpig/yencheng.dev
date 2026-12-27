@@ -6,7 +6,7 @@ const POST = "https://blog.yencheng.dev/blog";
 /** The laptop on the Work page opens these in the same order, so a new one needs a picture in engine.js too. */
 export const PROJECTS = [
     {
-        name: "svgl-react",
+        name: "Svgl React",
         href: "https://github.com/ridemountainpig/svgl-react",
         about: "Brand logos as typed React components.",
     },
@@ -26,20 +26,27 @@ export const PROJECTS = [
         about: "A folder workspace for every macOS desktop.",
     },
     {
-        name: "flightcn",
+        name: "Flightcn",
         href: "https://flightcn.yencheng.dev/",
         about: "Flight routes for maps in React.",
     },
 ];
 
+interface Job {
+    company: string;
+    href: string;
+    role: string;
+    dates: string;
+    about?: string;
+}
+
 /** Newest first. The picture has one flag for each, so a new job needs one in engine.js too. */
-export const JOBS = [
+export const JOBS: Job[] = [
     {
         company: "Accton",
         href: "https://www.accton.com/",
         role: "Software Engineer",
         dates: "Nov 2026 – now",
-        about: "Working remotely.",
     },
     {
         company: "imCloud",
