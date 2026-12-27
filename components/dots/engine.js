@@ -816,9 +816,12 @@ export function startDots(
         );
     }
     const ready = (im) => im.complete && im.naturalWidth > 0;
-    // Every corner of the laptop bends by this much of its width.
-    const BEND = 0.066,
-        TIGHTEST = 10; // in dots: any less and a curve reads as a cut corner
+    // A 14-inch MacBook Pro in shares of its own width: Apple gives 312.6 x 221.2 mm and a 302.4 x 196.4 mm display. The corners, keyboard and trackpad are measured from a photo of Yen's.
+    const DEEP = 221.2 / 312.6,
+        BEND = 10 / 312.6,
+        WELL = { x: 0.4496, a: 0.071, b: 0.594, r: 0.0144 },
+        PAD = { x: 0.21, a: 0.61, b: 0.98, r: 0.011 },
+        VIEW = { x: 0.4837, a: 0.9774, b: 0.0895, r: 0.016 };
     // The lid, traced from a photo flattened to 1424 x 992. u is one dot in these units.
     function lid(t, u) {
         const rel = (p) => {
@@ -884,7 +887,7 @@ export function startDots(
             g.restore();
         }; // the small stickers are drawn a little larger than life
         g.beginPath();
-        const bend = max(BEND * 1424, TIGHTEST * u);
+        const bend = BEND * 1424;
         g.roundRect(0, 0, 1424, 992, bend);
         stroke(K, 3 * u);
         const gr = g.createLinearGradient(0, 0, 1300, 992);
@@ -1582,7 +1585,7 @@ export function startDots(
         [1.5, ...Array(13).fill(1)],
         [1.75, ...Array(11).fill(1), 1.75],
         [2.25, ...Array(10).fill(1), 2.25],
-        [1, 1, 1, 1.3, 5.4, 1.3, 1, 1, 1, 1],
+        [1, 1, 1, 1.25, 5, 1.25, 1, 1, 1, 1],
     ];
     function turned(t, x0, y0, lw, lh, to) {
         // to = the size and place it grows into
@@ -1595,9 +1598,9 @@ export function startDots(
             mid = mix(x0 + lw / 2, to.cx),
             S = mix(1, (0.86 * to.w) / lw),
             pitch = to.pitch * p,
-            D = 0.62,
+            D = DEEP,
             far = 1 - 0.86;
-        let rise = mix(lh / lw, 0.64);
+        let rise = DEEP;
         const lean = 0.1 * p,
             near = far / D; // everything below is in laptop widths
         const raw = (x, y, z) => {
@@ -1653,10 +1656,10 @@ export function startDots(
                 g.stroke();
             }
         };
-        // A panel with bent corners: a at its far or upper edge, b at the other; h is its length in laptop widths.
-        const panel = (f, x, a, b, h, bend) => {
+        // A panel with bent corners: a at its far or upper edge, b at the other.
+        const panel = (f, x, a, b, bend) => {
             const pts = [],
-                ry = (bend / h) * (b > a ? 1 : -1);
+                ry = (bend / DEEP) * (b > a ? 1 : -1);
             for (const [sx, v, q] of [
                 [-1, a, 2],
                 [1, a, 3],
@@ -1686,8 +1689,9 @@ export function startDots(
                 g.stroke();
             }
         };
-        const base = panel(flat, 0.5, 0, 1, D, BEND),
-            cover = panel(up, 0.5, 1, 0, rise, BEND);
+        const pad = panel(flat, PAD.x, PAD.a, PAD.b, PAD.r),
+            base = panel(flat, 0.5, 0, 1, BEND),
+            cover = panel(up, 0.5, 1, 0, BEND);
         let tex = null;
         if (ca < 0) {
             const d = g.getImageData(x0, y0, lw, lh).data;
@@ -1697,28 +1701,27 @@ export function startDots(
         g.fillRect(0, y0 - 1, W, H - y0 + 1);
         g.lineJoin = "round";
         const rest = () => {
-            quad(flat, -0.213, 0.625, 0.213, 0.97, w(0.1), w(0.95));
-            line([flat(-0.09, 0.985), flat(0.09, 0.985)], "#000", 1.2);
+            paint(pad, w(0.1), done ? null : w(0.95));
             if (!done) inside(flat);
         };
         const deck = () => {
             paint(base, "#000", "#000", 3);
             paint(base, w(0.2), done ? null : w(1));
             if (ca < 0.25) return;
-            quad(flat, -0.445, 0.058, 0.445, 0.6, "#000", null);
+            paint(panel(flat, WELL.x, WELL.a, WELL.b, WELL.r), "#000");
             if (done) return void rest();
             KEYS.forEach((row, j) => {
-                const v0 = 0.075 + j * 0.087,
+                const v0 = 0.083 + j * 0.0847,
                     sum = row.reduce((a, b) => a + b);
-                let x = -0.435;
+                let x = -0.439;
                 for (const n of row) {
-                    const x1 = x + (n / sum) * 0.87;
+                    const x1 = x + (n / sum) * 0.878;
                     quad(
                         flat,
                         x + 0.003,
                         v0,
                         x1 - 0.003,
-                        v0 + 0.064,
+                        v0 + 0.075,
                         null,
                         w(0.9),
                     );
@@ -1750,10 +1753,10 @@ export function startDots(
             return;
         }
         paint(cover, "#000", done ? null : w(1));
-        paint(panel(up, 0.478, 0.95, 0.05, rise, BEND * 0.6), w(0.12));
+        paint(panel(up, VIEW.x, VIEW.a, VIEW.b, VIEW.r), w(0.12));
         deck();
         grab();
-        return done && { up, flat, base, cover };
+        return done && { up, flat, base, cover, pad };
     }
     // Once the laptop is still, its keyboard and screen are set dot by dot. A dot placed this way skips the dither, and v is its size; above 1 the dots touch.
     const lay = (x, y, v, c = 0) => {
@@ -1893,22 +1896,21 @@ export function startDots(
             ["fn", "ctl", "opt", "cmd", "", "cmd", "opt", "<", "^", ">"],
         ];
     function keyboard(flat) {
-        const V0 = 0.066,
-            VD = 0.524,
+        const V0 = 0.079,
+            VD = 0.504,
             a = flat(0, V0),
             z = flat(0, V0 + VD),
             y0 = round(a[1]),
             all = round(z[1]) - y0,
-            h = floor((all - 1) / 5.8),
-            h0 = all - 1 - 5 * h,
+            h = floor(all / 6),
             tight = h < 7,
             legend = h >= 6;
-        let y = y0;
+        let y = y0 + ((all - 6 * h) >> 1);
         KEYS.forEach((row, j) => {
-            const kh = j ? h : h0,
+            const kh = h,
                 v = V0 + (VD * (y + kh / 2 - y0)) / all,
-                l = flat(-0.438, v)[0],
-                r = flat(0.438, v)[0],
+                l = flat(-0.4395, v)[0],
+                r = flat(0.4395, v)[0],
                 sum = row.reduce((a, b) => a + b);
             let at = 0;
             row.forEach((n, i) => {
@@ -2037,12 +2039,12 @@ export function startDots(
         // speaker grilles
         const sp = max(
             2,
-            round((flat(0.5, 0.3)[0] - flat(0.45, 0.3)[0]) * 0.3),
+            round((flat(0.5, 0.3)[0] - flat(0.45, 0.3)[0]) * 0.36),
         );
         for (const s of [-1, 1])
             for (let q = y0 + 2; q < y0 + all; q += 2) {
                 const v = V0 + (VD * (q - y0)) / all,
-                    x = round(flat(s * 0.475, v)[0]);
+                    x = round(flat(s * 0.476, v)[0]);
                 for (let i = -sp; i <= sp; i += 2) lay(x + i, q, 0.45);
             }
         badge(flat);
@@ -2153,11 +2155,11 @@ export function startDots(
         "....#..../...###.../...###.../..#####../.#######./###.#.###/....#..../...###.../..##.##..",
     ];
     function screen(up, t) {
-        const a = up(-0.47, 0.955),
-            b = up(0.47, 0.04),
-            x0 = Math.ceil(max(a[0], up(-0.47, 0.04)[0])),
+        const a = up(-VIEW.x, VIEW.a),
+            b = up(VIEW.x, VIEW.b),
+            x0 = Math.ceil(max(a[0], up(-VIEW.x, VIEW.b)[0])),
             y0 = round(a[1]) + 1,
-            sw = floor(min(b[0], up(0.47, 0.955)[0])) - x0,
+            sw = floor(min(b[0], up(VIEW.x, VIEW.a)[0])) - x0,
             sh = round(b[1]) - y0,
             big = sw >= 200 && sh >= 84,
             bar = big ? 11 : 7;
@@ -2263,12 +2265,12 @@ export function startDots(
                     big,
                 );
         }
-        const R = sw * BEND * 0.6; // the display's own corners
+        const R = sw * VIEW.r; // only the upper corners of the display are bent
         for (let j = 0; j < R; j++)
             for (let i = 0; i < R; i++)
                 if (hypot(R - i - 0.5, R - j - 0.5) > R)
                     for (const x of [x0 + i, x0 + sw - 1 - i])
-                        for (const y of [y0 + j, y0 + sh - 1 - j]) lay(x, y, 0);
+                        lay(x, y0 + j, 0);
     }
     function launcher(x0, y0, sw, sh, t, n, text, q, big) {
         const rh = big ? 13 : 9,
@@ -2959,7 +2961,7 @@ export function startDots(
                 room = narrow ? H - top - 2 : H - 5,
                 lw = min(narrow ? W * 0.94 : W * 0.5, room / 1.08),
                 k = lw / 1424,
-                lh = 992 * k,
+                lh = lw * DEEP,
                 cx = narrow ? W / 2 : W * 0.895 - lw / 2, // the space on its right turns the page
                 ly = H - lh - 3;
             const near = ptr.x > -999,
@@ -2974,7 +2976,7 @@ export function startDots(
                 to = {
                     w: lw2,
                     h: tall,
-                    pitch: clamp((tall / lw2 - 0.55) / 0.62, 0.48, 0.68),
+                    pitch: clamp((tall / lw2 - 0.55) / DEEP, 0.42, 0.6),
                     cx: narrow ? W / 2 : W * 0.905 - lw2 / 2,
                 };
             if (p < 0.7) {
@@ -3006,7 +3008,7 @@ export function startDots(
             if (lap.q < 1) {
                 g.save();
                 g.translate(x0, y0);
-                g.scale(k, k);
+                g.scale(k, lh / 992);
                 g.lineCap = g.lineJoin = "round";
                 lid(t, 1 / k);
                 g.restore();
@@ -3033,13 +3035,7 @@ export function startDots(
                 } // line art stays solid, the two greys become small dots, the metal stays dithered
             if (!lap.q)
                 rim(
-                    bent(
-                        x0,
-                        y0,
-                        x0 + wide - 1,
-                        y0 + round(lh) - 1,
-                        max(lw * BEND, TIGHTEST),
-                    ),
+                    bent(x0, y0, x0 + wide - 1, y0 + round(lh) - 1, lw * BEND),
                     SOLID,
                 );
             lap.edge = seen
@@ -3051,7 +3047,15 @@ export function startDots(
             if (seen) {
                 screen(seen.up, t);
                 keyboard(seen.flat);
+                rim(seen.pad, 0.9);
                 rim(seen.base, SOLID);
+                // the notch that a finger opens it by
+                const [l, foot] = seen.flat(-0.088, 1),
+                    [r1] = seen.flat(0.088, 1);
+                for (let x = round(l); x <= r1; x++) {
+                    lay(x, round(foot), 0);
+                    lay(x, round(foot) - 1, SOLID);
+                }
                 rim(seen.cover, SOLID);
             }
             if (!narrow) avatar(min(x0, to.cx - lw2 / 2));
