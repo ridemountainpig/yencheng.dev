@@ -2777,7 +2777,7 @@ export function startDots(
             ty = min(H - 9, Y + round(4 * k) + 3);
         slab(tx - 3, ty - 2, n + 6, big ? 11 : 9, 0);
         say(big, name, tx, ty, 1.1);
-        return [x0, y0, Y, x0 + cw - 4];
+        return [x0, y0, Y, x0 + cw - 4, min(Y, ty - 3)];
     }
     // The flag of the country, on a pole planted right beside the landmark. It is hoisted once the landmark stands.
     const woven = new Map();
@@ -3235,7 +3235,7 @@ export function startDots(
                 globe.fly = [spot, at];
                 globe.stood = t;
             }
-            flag(t, PLACES[globe.pick][4], at[0] + 4, at[3], at[2]);
+            flag(t, PLACES[globe.pick][4], at[0] + 4, at[3], at[4]);
         },
         live(t) {
             // Yen's own photo of a NeciKen show: the visuals crawl, the crowd bobs, the held-up phone films it all.
