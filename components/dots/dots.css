@@ -585,11 +585,11 @@ html:has(.dots) body {
     opacity: 0.4;
     -webkit-mask-image: linear-gradient(
         #000,
-        transparent calc(100% - var(--menu) - 10px)
+        transparent calc(100% - var(--menu) - 24px)
     );
     mask-image: linear-gradient(
         #000,
-        transparent calc(100% - var(--menu) - 10px)
+        transparent calc(100% - var(--menu) - 24px)
     );
 }
 .dots #acts button {
@@ -614,6 +614,10 @@ html:has(.dots) body {
 @media (hover: none) {
     .dots kbd {
         display: none;
+    }
+    /* a finger has no selected row to show in the menu */
+    .dots #acts button[aria-current]:not(:active) {
+        background: none;
     }
 }
 
