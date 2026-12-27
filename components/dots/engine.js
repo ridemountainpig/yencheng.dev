@@ -816,6 +816,9 @@ export function startDots(
         );
     }
     const ready = (im) => im.complete && im.naturalWidth > 0;
+    // Every corner of the laptop bends by this much of its width.
+    const BEND = 0.066,
+        TIGHTEST = 10; // in dots: any less and a curve reads as a cut corner
     // The lid, traced from a photo flattened to 1424 x 992. u is one dot in these units.
     function lid(t, u) {
         const rel = (p) => {
@@ -881,37 +884,17 @@ export function startDots(
             g.restore();
         }; // the small stickers are drawn a little larger than life
         g.beginPath();
-        g.roundRect(0, 0, 1424, 1010, 40);
+        const bend = max(BEND * 1424, TIGHTEST * u);
+        g.roundRect(0, 0, 1424, 992, bend);
         stroke(K, 3 * u);
         const gr = g.createLinearGradient(0, 0, 1300, 992);
         gr.addColorStop(0, w(0.3));
         gr.addColorStop(0.5, w(0.2));
         gr.addColorStop(1, w(0.12));
         fill(gr);
-        line(
-            [
-                [34, u / 2],
-                [1390, u / 2],
-            ],
-            W1,
-            u,
-        );
-        line(
-            [
-                [u / 2, 40],
-                [u / 2, 992],
-            ],
-            w(0.9),
-            u,
-        );
-        line(
-            [
-                [1424 - u / 2, 40],
-                [1424 - u / 2, 992],
-            ],
-            w(0.9),
-            u,
-        );
+        g.beginPath();
+        g.roundRect(u / 2, u / 2, 1424 - u, 992 - u, bend - u / 2);
+        stroke(W1, u);
 
         // bottom left: a rabbit in a black baseball cap
         near(10, 960, 1.22, () => {
@@ -1670,6 +1653,41 @@ export function startDots(
                 g.stroke();
             }
         };
+        // A panel with bent corners: a at its far or upper edge, b at the other; h is its length in laptop widths.
+        const panel = (f, x, a, b, h, bend) => {
+            const pts = [],
+                ry = (bend / h) * (b > a ? 1 : -1);
+            for (const [sx, v, q] of [
+                [-1, a, 2],
+                [1, a, 3],
+                [1, b, 0],
+                [-1, b, 1],
+            ])
+                for (let i = 0; i <= 8; i++) {
+                    const n = ((q + i / 8) * PI) / 2;
+                    pts.push(
+                        f(
+                            sx * (x - bend) + bend * cos(n),
+                            v + (v === a ? ry : -ry) + ry * sin(n),
+                        ),
+                    );
+                }
+            return pts;
+        };
+        const paint = (pts, fill, edge, lwd = 1) => {
+            g.beginPath();
+            for (const q of pts) g.lineTo(...q);
+            g.closePath();
+            g.fillStyle = fill;
+            g.fill();
+            if (edge) {
+                g.strokeStyle = edge;
+                g.lineWidth = lwd;
+                g.stroke();
+            }
+        };
+        const base = panel(flat, 0.5, 0, 1, D, BEND),
+            cover = panel(up, 0.5, 1, 0, rise, BEND);
         let tex = null;
         if (ca < 0) {
             const d = g.getImageData(x0, y0, lw, lh).data;
@@ -1684,9 +1702,8 @@ export function startDots(
             if (!done) inside(flat);
         };
         const deck = () => {
-            quad(flat, -0.5, 0, 0.5, 1, "#000", "#000", 3);
-            quad(flat, -0.5, 0, 0.5, 1, w(0.2), w(1));
-            line([flat(-0.5, 1), flat(0.5, 1)], w(1), 1.6);
+            paint(base, "#000", "#000", 3);
+            paint(base, w(0.2), done ? null : w(1));
             if (ca < 0.25) return;
             quad(flat, -0.445, 0.058, 0.445, 0.6, "#000", null);
             if (done) return void rest();
@@ -1732,11 +1749,11 @@ export function startDots(
             }
             return;
         }
-        quad(up, -0.5, 0, 0.5, 1, "#000", w(1));
-        quad(up, -0.478, 0.05, 0.478, 0.95, w(0.12));
+        paint(cover, "#000", done ? null : w(1));
+        paint(panel(up, 0.478, 0.95, 0.05, rise, BEND * 0.6), w(0.12));
         deck();
         grab();
-        return done && { up, flat };
+        return done && { up, flat, base, cover };
     }
     // Once the laptop is still, its keyboard and screen are set dot by dot. A dot placed this way skips the dither, and v is its size; above 1 the dots touch.
     const lay = (x, y, v, c = 0) => {
@@ -1760,6 +1777,43 @@ export function startDots(
         slab(x + 1, y + bh - 1, bw - 2, 1, v, c);
         slab(x, y + 1, 1, bh - 2, v, c);
         slab(x + bw - 1, y + 1, 1, bh - 2, v, c);
+    };
+    // A closed outline one dot thick, whatever its curve, with a dark gap on both sides.
+    const rim = (pts, v) => {
+        const all = [];
+        let was;
+        pts.forEach((a, i) => {
+            const b = pts[(i + 1) % pts.length],
+                m = abs(b[0] - a[0]) >= abs(b[1] - a[1]) ? 0 : 1, // one dot for each step along the longer side
+                [p, q] = a[m] < b[m] ? [a, b] : [b, a];
+            if (i && m !== was) all.push([round(a[0]), round(a[1])]); // halfway round a corner the longer side changes
+            was = m;
+            for (let k = Math.ceil(p[m]); k <= q[m]; k++) {
+                const o = round(
+                    p[1 - m] +
+                        ((q[1 - m] - p[1 - m]) * (k - p[m])) /
+                            (q[m] - p[m] || 1),
+                );
+                all.push(m ? [o, k] : [k, o]);
+            }
+        });
+        for (const [x, y] of all) slab(x - 1, y - 1, 3, 3, 0);
+        for (const [x, y] of all) lay(x, y, v);
+    };
+    const bent = (x0, y0, x1, y1, r) => {
+        const pts = [];
+        [
+            [x0 + r, y0 + r],
+            [x1 - r, y0 + r],
+            [x1 - r, y1 - r],
+            [x0 + r, y1 - r],
+        ].forEach(([x, y], q) => {
+            for (let i = 0; i <= 8; i++) {
+                const n = ((q + 2 + i / 8) * PI) / 2;
+                pts.push([x + r * cos(n), y + r * sin(n)]);
+            }
+        });
+        return pts;
     };
     const art = (rows, x, y, v, c, z = 1) =>
         rows.split("/").forEach((r, j) =>
@@ -2209,6 +2263,12 @@ export function startDots(
                     big,
                 );
         }
+        const R = sw * BEND * 0.6; // the display's own corners
+        for (let j = 0; j < R; j++)
+            for (let i = 0; i < R; i++)
+                if (hypot(R - i - 0.5, R - j - 0.5) > R)
+                    for (const x of [x0 + i, x0 + sw - 1 - i])
+                        for (const y of [y0 + j, y0 + sh - 1 - j]) lay(x, y, 0);
     }
     function launcher(x0, y0, sw, sh, t, n, text, q, big) {
         const rh = big ? 13 : 9,
@@ -2950,14 +3010,6 @@ export function startDots(
                 g.lineCap = g.lineJoin = "round";
                 lid(t, 1 / k);
                 g.restore();
-                if (!lap.q) {
-                    g.fillStyle = "#000";
-                    g.fillRect(0, H - 3, W, 3);
-                    g.fillStyle = w(1);
-                    g.fillRect(x0 - 2, H - 2, wide + 4, 1);
-                    g.fillStyle = w(0.6);
-                    g.fillRect(x0 - 1, H - 1, wide + 2, 1);
-                }
             }
             const seen = lap.q
                 ? turned(t, x0, y0, wide, round(lh), to)
@@ -2980,15 +3032,16 @@ export function startDots(
                     else if (v > 0.41) L[o] = 0;
                 } // line art stays solid, the two greys become small dots, the metal stays dithered
             if (!lap.q)
-                for (const [x, inner] of [
-                    [x0, 1],
-                    [x0 + wide - 1, -1],
-                ])
-                    for (let y = y0 + round(26 * k); y < H - 3; y++) {
-                        lay(x, y, 0.8);
-                        lay(x + inner, y, 0);
-                        lay(x - inner, y, 0);
-                    }
+                rim(
+                    bent(
+                        x0,
+                        y0,
+                        x0 + wide - 1,
+                        y0 + round(lh) - 1,
+                        max(lw * BEND, TIGHTEST),
+                    ),
+                    SOLID,
+                );
             lap.edge = seen
                 ? [seen.flat(0.5, 0), seen.flat(0.5, 1)].map((p) => [
                       p[0] * P,
@@ -2998,6 +3051,8 @@ export function startDots(
             if (seen) {
                 screen(seen.up, t);
                 keyboard(seen.flat);
+                rim(seen.base, SOLID);
+                rim(seen.cover, SOLID);
             }
             if (!narrow) avatar(min(x0, to.cx - lw2 / 2));
         },

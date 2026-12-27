@@ -782,8 +782,9 @@ html:has(.dots) body {
 @media (max-width: 760px) and (max-height: 860px) {
     .dots.turned #portfolio ul {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0;
+        grid-template-columns: auto auto;
+        justify-content: start;
+        gap: 0 28px;
     }
     .dots.turned #portfolio small {
         display: none;
