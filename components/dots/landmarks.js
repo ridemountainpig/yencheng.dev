@@ -1,3 +1,5 @@
+import { bear } from "./bear";
+
 // One landmark for each place. Drawn upright in units: x from the middle, y up from the ground, about 100 tall.
 // d is a small pen: f fills, l strokes (width in dots), r is a box, o an oval, s a smooth shape. Tones run 0 to 1; HOT + tone is coral.
 const HOT = 10;
@@ -267,131 +269,8 @@ export const LANDMARKS = (() => {
                 d.o(1, X, 99.4, 1.5, 1.5);
             },
         ],
-        // Asahikawa has no building everyone knows, so a Hokkaido brown bear sits there and waves. up runs from 0 to 1 as its arm swings.
-        Asahikawa: [
-            "HOKKAIDO BROWN BEAR",
-            116,
-            98,
-            (pen, up = 0.5) => {
-                // everything sits a little to the right, so that the waving paw has room
-                const shift =
-                    (f, n) =>
-                    (...p) =>
-                        f(
-                            ...p.map((v, i) =>
-                                i < n || (i - n) % 2 ? v : v + 8,
-                            ),
-                        );
-                const d = {
-                    f: shift(pen.f, 1),
-                    l: shift(pen.l, 2),
-                    L: shift(pen.L, 2),
-                };
-                const round = (x, y, a, b, turn = 0) => {
-                    const p = [];
-                    for (let i = 0; i <= 32; i++) {
-                        const n = (i * PI) / 16,
-                            u = a * cos(n),
-                            v = b * sin(n);
-                        p.push(
-                            x + u * cos(turn) - v * sin(turn),
-                            y + u * sin(turn) + v * cos(turn),
-                        );
-                    }
-                    return p;
-                };
-                const FUR = 0.52,
-                    part = (p, v = FUR) => {
-                        d.l(0, 4.4, ...p);
-                        d.f(v, ...p);
-                        d.l(0.95, 1.2, ...p);
-                    };
-                // A paw seen from below: one large pad and four toes, claws at the tips. a points along the toes.
-                const paw = (x, y, r, a) => {
-                    const at = (n, q) => [x + q * cos(n), y + q * sin(n)];
-                    for (const n of [-0.84, -0.28, 0.28, 0.84])
-                        d.l(1, 1.8, ...at(a + n, r), ...at(a + n, r * 1.24));
-                    part(round(x, y, r, r), 1);
-                    d.f(
-                        0,
-                        ...round(...at(a + PI, r * 0.3), r * 0.36, r * 0.52, a),
-                    );
-                    for (const n of [-1.08, -0.36, 0.36, 1.08])
-                        d.f(
-                            0,
-                            ...round(
-                                ...at(a + n, r * 0.6),
-                                r * 0.22,
-                                r * 0.18,
-                                a,
-                            ),
-                        );
-                };
-                // the arm that waves turns at the shoulder
-                const a = 2.3 + (0.5 - up) * 0.4,
-                    X = -17,
-                    Y = 38,
-                    far = (q) => [X + q * cos(a), Y + q * sin(a)];
-                part(round(...far(17), 22, 9.4, a));
-                paw(...far(40), 11.6, a - 0.5);
-                // the body, its belly and the pale collar of a brown bear
-                part([...round(0, 25, 27, 26)]);
-                d.f(0.22, ...round(1, 21, 17, 17));
-                d.l(0.95, 2.6, -17, 44, -8, 38.6, 0, 37, 8, 38.6, 17, 44);
-                // one leg on the ground, the other kicked up
-                part(round(-19, 8.6, 14, 8.6, 0.12));
-                part(round(18, 11, 14, 10, 0.3));
-                paw(33, 17, 11.6, 1.15);
-                // the other arm rests on the knee
-                part(round(21, 31, 7.4, 14, 0.42));
-                // the head: ears, cheeks with a little loose fur, and a cowlick
-                for (const m of [-1, 1]) {
-                    part(round(m * 20, 85, 8.6, 8.6));
-                    d.f(0, ...round(m * 20, 85, 4.4, 4.4));
-                }
-                const head = [];
-                for (let i = 0; i <= 72; i++) {
-                    const n = (i * PI) / 36,
-                        low = max(0, -sin(n) * abs(cos(n)) * 2),
-                        fur = low > 0.45 ? (i % 4 < 2 ? 1.9 : 0) : 0;
-                    head.push(
-                        (28 + low * 2 + fur) * cos(n),
-                        67 + (22 + fur) * sin(n),
-                    );
-                }
-                part(head);
-                d.L(0.95, 1.6, -5, 88, -3, 95, 3, 96, 6, 93);
-                d.L(0.95, 1.6, 0, 88, 2, 92.6, 6, 92.6);
-                d.f(1, ...round(0, 59.5, 11.4, 8.2));
-                d.f(0, ...round(0, 63.4, 4.4, 2.9));
-                d.l(0, 1.3, 0, 62, 0, 57.6);
-                d.L(
-                    0,
-                    1.3,
-                    -5,
-                    57.4,
-                    -3.4,
-                    54.6,
-                    0,
-                    56,
-                    0,
-                    58,
-                    0,
-                    56,
-                    3.4,
-                    54.6,
-                    5,
-                    57.4,
-                );
-                for (const m of [-1, 1]) {
-                    d.f(1, ...round(m * 12.6, 70.5, 5.6, 6.2));
-                    d.f(0, ...round(m * 12.6, 70.5, 4.2, 4.8));
-                    d.f(1, ...round(m * 12.6 - 1.3, 72.4, 1.5, 1.5));
-                    d.f(HOT + 0.95, ...round(m * 20.5, 61.5, 3.6, 2.2));
-                }
-            },
-            5,
-        ],
+        // Asahikawa has no building everyone knows, so a Hokkaido brown bear sits there and waves.
+        Asahikawa: ["HOKKAIDO BROWN BEAR", 100, 98, bear, 5],
         Osaka: [
             "OSAKA CASTLE",
             88,
@@ -1167,12 +1046,19 @@ export function chisel(id, k, frame = 0) {
         pad = 4,
         cw = Math.ceil(wide * k) + pad * 2,
         ch = Math.ceil((tall + 5) * k) + pad * 2,
-        c = document.createElement("canvas");
+        base = pad + 4 * k,
+        up = frames && frame / (frames - 1);
+    if (draw === bear) {
+        // worked out dot by dot instead of drawn with the pen; its tones become the sizes of the dots
+        const tone = bear(up, cw, ch, k, base);
+        return { cw, ch, base, tone, sized: true };
+    }
+    const c = document.createElement("canvas");
     c.width = cw;
     c.height = ch;
     const q = c.getContext("2d", { willReadFrequently: true });
     q.lineJoin = q.lineCap = "round";
-    q.setTransform(k, 0, 0, -k, cw / 2, ch - pad - 4 * k);
+    q.setTransform(k, 0, 0, -k, cw / 2, ch - base);
     const ink = (v) => {
         if (typeof v !== "number") return v;
         const h = v >= HOT,
@@ -1269,7 +1155,7 @@ export function chisel(id, k, frame = 0) {
                 else fill(v);
             },
         },
-        frames && frame / (frames - 1),
+        up,
     );
     const d = q.getImageData(0, 0, cw, ch).data,
         tone = new Float32Array(cw * ch).fill(-1),
@@ -1280,5 +1166,5 @@ export function chisel(id, k, frame = 0) {
             tone[i] = r / 255;
             hot[i] = r - d[i * 4 + 2] > r * 0.35 ? 1 : 0;
         }
-    return { cw, ch, base: pad + 4 * k, tone, hot };
+    return { cw, ch, base, tone, hot };
 }

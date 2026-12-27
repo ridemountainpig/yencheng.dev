@@ -2754,7 +2754,7 @@ export function startDots(
             carved.delete(key);
             carved.set(key, c);
         } // the newest comes last
-        const { cw, ch, base, tone, hot } = carved.get(key),
+        const { cw, ch, base, tone, hot, sized } = carved.get(key),
             n = span(!narrow || W > 160, name),
             x0 = left
                 ? X + max(0, (n - cw) >> 1)
@@ -2766,8 +2766,11 @@ export function startDots(
                     x = x0 + i,
                     y = y0 + j;
                 if (v < 0 || x < 0 || y < 0 || x >= W || y >= H) continue;
-                L[y * W + x] = v;
-                C[y * W + x] = hot[j * cw + i];
+                if (sized) lay(x, y, v > 0.05 ? 0.1 + 1.05 * v : 0);
+                else {
+                    L[y * W + x] = v;
+                    C[y * W + x] = hot[j * cw + i];
+                }
             }
         const big = !narrow || W > 160,
             tx = clamp(round(x0 + cw / 2 - n / 2), 2, W - n - 3),
