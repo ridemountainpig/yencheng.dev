@@ -14,8 +14,11 @@ export const metadata: Metadata = {
         description:
             "Resume of Yen Cheng Lin, a full-stack developer from Taiwan with experience at imCloud, Systex, and Siemens.",
         url: "https://yencheng.dev/finder",
+        images: ["/opengraph-image.png"],
     },
     twitter: {
+        card: "summary_large_image",
+        images: ["/opengraph-image.png"],
         title: "Resume — Yen Cheng Lin",
         description:
             "Resume of Yen Cheng Lin, a full-stack developer from Taiwan with experience at imCloud, Systex, and Siemens.",

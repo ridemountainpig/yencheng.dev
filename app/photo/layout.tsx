@@ -12,8 +12,11 @@ export const metadata: Metadata = {
         description:
             "A collection of travel and life photos by Yen Cheng Lin, exploring places around the world with a camera in hand.",
         url: "https://yencheng.dev/photo",
+        images: ["/opengraph-image.png"],
     },
     twitter: {
+        card: "summary_large_image",
+        images: ["/opengraph-image.png"],
         title: "Photo Gallery — Yen Cheng Lin",
         description:
             "A collection of travel and life photos by Yen Cheng Lin, exploring places around the world with a camera in hand.",

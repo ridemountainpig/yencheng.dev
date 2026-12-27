@@ -159,7 +159,26 @@ export async function generateMetadata({
     params,
 }: PageProps): Promise<Metadata> {
     const { section } = await params;
-    return SECTION_METADATA[getSection(section?.[0])] ?? {};
+    const metadata = SECTION_METADATA[getSection(section?.[0])];
+    if (!metadata)
+        return { alternates: { canonical: "https://yencheng.dev/" } };
+    // A page's own openGraph and twitter replace the layout's, picture included.
+    const { title, description } = metadata.openGraph ?? {};
+    const share = {
+        title: title ?? undefined,
+        description,
+        images: ["/opengraph-image.png"],
+    };
+    return {
+        ...metadata,
+        openGraph: { type: "website", ...metadata.openGraph, ...share },
+        twitter: {
+            card: "summary_large_image",
+            site: "@ridemountainpig",
+            creator: "@ridemountainpig",
+            ...share,
+        },
+    };
 }
 
 export function generateStaticParams() {

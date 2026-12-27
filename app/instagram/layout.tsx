@@ -12,8 +12,11 @@ export const metadata: Metadata = {
         description:
             "Instagram highlights and reels by Yen Cheng Lin — moments from daily life, travel, and coffee adventures.",
         url: "https://yencheng.dev/instagram",
+        images: ["/opengraph-image.png"],
     },
     twitter: {
+        card: "summary_large_image",
+        images: ["/opengraph-image.png"],
         title: "Instagram Highlights — Yen Cheng Lin",
         description:
             "Instagram highlights and reels by Yen Cheng Lin — moments from daily life, travel, and coffee adventures.",
