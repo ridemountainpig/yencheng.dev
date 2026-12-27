@@ -267,230 +267,130 @@ export const LANDMARKS = (() => {
                 d.o(1, X, 99.4, 1.5, 1.5);
             },
         ],
-        // Asahikawa has no building everyone knows, so it gets a Hokkaido brown bear that has just caught a salmon.
+        // Asahikawa has no building everyone knows, so a Hokkaido brown bear sits there and waves. up runs from 0 to 1 as its arm swings.
         Asahikawa: [
             "HOKKAIDO BROWN BEAR",
-            142,
-            78,
-            (d) => {
-                const at = (p) => p.map((v, i) => (i % 2 ? v : v - 14)),
-                    part = (v, ...p) => {
-                        d.S(0, 2.6, ...at(p));
-                        d.s(v, ...at(p));
-                    },
-                    hair = (...p) => d.L(0, 1.1, ...at(p));
-                const coat = d.g(-64, 0.42, 40, 0.8);
-                // the legs on the far side
-                part(
-                    0.24,
-                    24,
-                    40,
-                    32,
-                    22,
-                    35,
-                    8,
-                    34,
-                    -1,
-                    50,
-                    -1,
-                    51,
-                    3,
-                    44,
-                    7,
-                    44,
-                    20,
-                    40,
-                    40,
-                );
-                part(
-                    0.24,
-                    -34,
-                    32,
-                    -26,
-                    18,
-                    -29,
-                    8,
-                    -28,
-                    -1,
-                    -13,
-                    -1,
-                    -12,
-                    3,
-                    -18,
-                    7,
-                    -15,
-                    18,
-                    -8,
-                    32,
-                );
-                // the body, highest at the shoulders
-                part(
-                    coat,
-                    -53,
-                    38,
-                    -53,
-                    54,
-                    -44,
-                    64,
-                    -28,
-                    65,
-                    -10,
-                    60,
-                    4,
-                    64,
-                    16,
-                    75,
-                    28,
-                    71,
-                    38,
-                    63,
-                    42,
-                    48,
-                    35,
-                    34,
-                    26,
-                    27,
-                    8,
-                    24,
-                    -14,
-                    23,
-                    -28,
-                    26,
-                    -44,
-                    24,
-                );
-                // the near legs
-                part(
-                    coat,
-                    -54,
-                    46,
-                    -54,
-                    28,
-                    -44,
-                    19,
-                    -49,
-                    9,
-                    -48,
-                    -1,
-                    -30,
-                    -1,
-                    -29,
-                    4,
-                    -37,
-                    7,
-                    -35,
-                    16,
-                    -25,
-                    26,
-                    -21,
-                    42,
-                    -36,
-                    54,
-                );
-                part(
-                    coat,
-                    8,
-                    44,
-                    12,
-                    24,
-                    11,
-                    9,
-                    9,
-                    -1,
-                    28,
-                    -1,
-                    29,
-                    4,
-                    24,
-                    8,
-                    25,
-                    22,
-                    32,
-                    42,
-                    20,
-                    56,
-                );
-                d.s(
-                    coat,
-                    ...at([
-                        -50, 34, -52, 54, -36, 62, -18, 52, -20, 36, -32, 30,
-                    ]),
-                );
-                d.s(
-                    coat,
-                    ...at([4, 38, 8, 62, 24, 68, 36, 54, 30, 36, 18, 32]),
-                );
-                for (const x of [-44, -39, -34, 14, 19, 24])
-                    d.l(0, 1, x - 14, 0, x - 14, 2.6);
-                hair(-22, 50, -22, 40, -28, 30);
-                hair(5, 52, 8, 42, 11, 32);
-                hair(12, 66, 18, 62, 20, 55);
-                hair(-8, 34, -2, 31, 4, 32);
-                hair(-40, 54, -34, 55, -30, 51);
-                // ears, then the head
-                for (const [x, y] of [
-                    [17, 75],
-                    [36, 76],
-                ]) {
-                    d.o(0, x, y, 6.6, 6.6);
-                    d.o(0.8, x, y, 5.3, 5.3);
-                    d.o(0.12, x + 0.6, y - 0.4, 2.7, 2.7);
+            116,
+            98,
+            (pen, up = 0.5) => {
+                // everything sits a little to the right, so that the waving paw has room
+                const shift =
+                    (f, n) =>
+                    (...p) =>
+                        f(
+                            ...p.map((v, i) =>
+                                i < n || (i - n) % 2 ? v : v + 8,
+                            ),
+                        );
+                const d = {
+                    f: shift(pen.f, 1),
+                    l: shift(pen.l, 2),
+                    L: shift(pen.L, 2),
+                };
+                const round = (x, y, a, b, turn = 0) => {
+                    const p = [];
+                    for (let i = 0; i <= 32; i++) {
+                        const n = (i * PI) / 16,
+                            u = a * cos(n),
+                            v = b * sin(n);
+                        p.push(
+                            x + u * cos(turn) - v * sin(turn),
+                            y + u * sin(turn) + v * cos(turn),
+                        );
+                    }
+                    return p;
+                };
+                const FUR = 0.52,
+                    part = (p, v = FUR) => {
+                        d.l(0, 4.4, ...p);
+                        d.f(v, ...p);
+                        d.l(0.95, 1.2, ...p);
+                    };
+                // A paw seen from below: one large pad and four toes, claws at the tips. a points along the toes.
+                const paw = (x, y, r, a) => {
+                    const at = (n, q) => [x + q * cos(n), y + q * sin(n)];
+                    for (const n of [-0.84, -0.28, 0.28, 0.84])
+                        d.l(1, 1.8, ...at(a + n, r), ...at(a + n, r * 1.24));
+                    part(round(x, y, r, r), 1);
+                    d.f(
+                        0,
+                        ...round(...at(a + PI, r * 0.3), r * 0.36, r * 0.52, a),
+                    );
+                    for (const n of [-1.08, -0.36, 0.36, 1.08])
+                        d.f(
+                            0,
+                            ...round(
+                                ...at(a + n, r * 0.6),
+                                r * 0.22,
+                                r * 0.18,
+                                a,
+                            ),
+                        );
+                };
+                // the arm that waves turns at the shoulder
+                const a = 2.3 + (0.5 - up) * 0.4,
+                    X = -17,
+                    Y = 38,
+                    far = (q) => [X + q * cos(a), Y + q * sin(a)];
+                part(round(...far(17), 22, 9.4, a));
+                paw(...far(40), 11.6, a - 0.5);
+                // the body, its belly and the pale collar of a brown bear
+                part([...round(0, 25, 27, 26)]);
+                d.f(0.22, ...round(1, 21, 17, 17));
+                d.l(0.95, 2.6, -17, 44, -8, 38.6, 0, 37, 8, 38.6, 17, 44);
+                // one leg on the ground, the other kicked up
+                part(round(-19, 8.6, 14, 8.6, 0.12));
+                part(round(18, 11, 14, 10, 0.3));
+                paw(33, 17, 11.6, 1.15);
+                // the other arm rests on the knee
+                part(round(21, 31, 7.4, 14, 0.42));
+                // the head: ears, cheeks with a little loose fur, and a cowlick
+                for (const m of [-1, 1]) {
+                    part(round(m * 20, 85, 8.6, 8.6));
+                    d.f(0, ...round(m * 20, 85, 4.4, 4.4));
                 }
-                // the salmon
-                const fish = at([
-                    52, 22, 58, 36, 68, 50, 82, 57, 88, 54, 86, 43, 77, 31, 64,
-                    24,
-                ]);
-                d.S(0, 3, ...fish);
-                d.s(HOT + 1, ...fish);
-                const fin = at([59, 30, 46, 31, 50, 24, 49, 16, 61, 25]);
-                d.l(0, 2.4, ...fin);
-                d.f(HOT + 1, ...fin);
-                d.L(0, 1, ...at([77, 53, 79, 47, 84, 45]));
-                d.o(0, 68.5, 51.5, 1.1, 1.1);
-                part(
-                    d.g(14, 0.6, 58, 1),
-                    25,
+                const head = [];
+                for (let i = 0; i <= 72; i++) {
+                    const n = (i * PI) / 36,
+                        low = max(0, -sin(n) * abs(cos(n)) * 2),
+                        fur = low > 0.45 ? (i % 4 < 2 ? 1.9 : 0) : 0;
+                    head.push(
+                        (28 + low * 2 + fur) * cos(n),
+                        67 + (22 + fur) * sin(n),
+                    );
+                }
+                part(head);
+                d.L(0.95, 1.6, -5, 88, -3, 95, 3, 96, 6, 93);
+                d.L(0.95, 1.6, 0, 88, 2, 92.6, 6, 92.6);
+                d.f(1, ...round(0, 59.5, 11.4, 8.2));
+                d.f(0, ...round(0, 63.4, 4.4, 2.9));
+                d.l(0, 1.3, 0, 62, 0, 57.6);
+                d.L(
+                    0,
+                    1.3,
+                    -5,
+                    57.4,
+                    -3.4,
+                    54.6,
+                    0,
                     56,
-                    28,
-                    71,
-                    40,
-                    78,
-                    53,
-                    75,
-                    57,
-                    65,
-                    64,
-                    62.5,
-                    74,
-                    63,
-                    76,
-                    59,
-                    75,
-                    50,
-                    72,
-                    45,
-                    60,
-                    44,
-                    48,
-                    41,
-                    36,
-                    40,
-                    27,
-                    46,
+                    0,
+                    58,
+                    0,
+                    56,
+                    3.4,
+                    54.6,
+                    5,
+                    57.4,
                 );
-                d.L(0, 1.4, ...at([73, 51, 66, 50, 57, 50, 52, 54]));
-                d.o(0, 56.6, 58.8, 3, 2.4);
-                d.o(0, 34, 63.6, 2.3, 2.2);
-                // the river it stands in
-                for (const [a, b, y] of [
-                    [-68, -52, -2],
-                    [-44, -10, -3.4],
-                    [2, 28, -2.4],
-                    [38, 62, -3.4],
-                ])
-                    d.l(0.8, 1, a, y, b, y);
+                for (const m of [-1, 1]) {
+                    d.f(1, ...round(m * 12.6, 70.5, 5.6, 6.2));
+                    d.f(0, ...round(m * 12.6, 70.5, 4.2, 4.8));
+                    d.f(1, ...round(m * 12.6 - 1.3, 72.4, 1.5, 1.5));
+                    d.f(HOT + 0.95, ...round(m * 20.5, 61.5, 3.6, 2.2));
+                }
             },
+            5,
         ],
         Osaka: [
             "OSAKA CASTLE",
@@ -1261,9 +1161,9 @@ export const LANDMARKS = (() => {
         ],
     };
 })();
-// Paints a landmark k dots per unit and returns its cells: tone (-1 where nothing is drawn) and coral.
-export function chisel(id, k) {
-    const [, wide, tall, draw] = LANDMARKS[id],
+// Paints a landmark k dots per unit (one that moves says how many frames it has) and returns its cells: tone (-1 where nothing is drawn) and coral.
+export function chisel(id, k, frame = 0) {
+    const [, wide, tall, draw, frames] = LANDMARKS[id],
         pad = 4,
         cw = Math.ceil(wide * k) + pad * 2,
         ch = Math.ceil((tall + 5) * k) + pad * 2,
@@ -1315,59 +1215,62 @@ export function chisel(id, k) {
             q.lineWidth = w / k;
             q.stroke();
         };
-    draw({
-        g: (x0, a, x1, b) => {
-            const s = q.createLinearGradient(x0, 0, x1, 0);
-            s.addColorStop(0, ink(a));
-            s.addColorStop(1, ink(b));
-            return s;
+    draw(
+        {
+            g: (x0, a, x1, b) => {
+                const s = q.createLinearGradient(x0, 0, x1, 0);
+                s.addColorStop(0, ink(a));
+                s.addColorStop(1, ink(b));
+                return s;
+            },
+            f: (v, ...p) => {
+                path(p);
+                fill(v);
+            },
+            l: (v, w, ...p) => {
+                path(p);
+                stroke(v, w);
+            },
+            r: (v, x, y, w, h) => {
+                q.fillStyle = ink(v);
+                q.fillRect(x, y, w, h);
+            },
+            o: (v, x, y, a, b) => {
+                q.beginPath();
+                q.ellipse(x, y, a, b, 0, 0, 7);
+                fill(v);
+            },
+            O: (v, w, x, y, a, b) => {
+                q.beginPath();
+                q.ellipse(x, y, a, b, 0, 0, 7);
+                stroke(v, w);
+            },
+            s: (v, ...p) => {
+                bend(p, true);
+                fill(v);
+            },
+            S: (v, w, ...p) => {
+                bend(p, true);
+                stroke(v, w);
+            },
+            L: (v, w, ...p) => {
+                bend(p, false);
+                stroke(v, w);
+            },
+            B: (v, w, a, b, c2) => {
+                q.beginPath();
+                q.moveTo(...a);
+                q.quadraticCurveTo(...b);
+                if (c2) {
+                    q.quadraticCurveTo(...c2);
+                    q.closePath();
+                }
+                if (w) stroke(v, Math.abs(w));
+                else fill(v);
+            },
         },
-        f: (v, ...p) => {
-            path(p);
-            fill(v);
-        },
-        l: (v, w, ...p) => {
-            path(p);
-            stroke(v, w);
-        },
-        r: (v, x, y, w, h) => {
-            q.fillStyle = ink(v);
-            q.fillRect(x, y, w, h);
-        },
-        o: (v, x, y, a, b) => {
-            q.beginPath();
-            q.ellipse(x, y, a, b, 0, 0, 7);
-            fill(v);
-        },
-        O: (v, w, x, y, a, b) => {
-            q.beginPath();
-            q.ellipse(x, y, a, b, 0, 0, 7);
-            stroke(v, w);
-        },
-        s: (v, ...p) => {
-            bend(p, true);
-            fill(v);
-        },
-        S: (v, w, ...p) => {
-            bend(p, true);
-            stroke(v, w);
-        },
-        L: (v, w, ...p) => {
-            bend(p, false);
-            stroke(v, w);
-        },
-        B: (v, w, a, b, c2) => {
-            q.beginPath();
-            q.moveTo(...a);
-            q.quadraticCurveTo(...b);
-            if (c2) {
-                q.quadraticCurveTo(...c2);
-                q.closePath();
-            }
-            if (w) stroke(v, Math.abs(w));
-            else fill(v);
-        },
-    });
+        frames && frame / (frames - 1),
+    );
     const d = q.getImageData(0, 0, cw, ch).data,
         tone = new Float32Array(cw * ch).fill(-1),
         hot = new Uint8Array(cw * ch);

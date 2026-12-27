@@ -2729,13 +2729,18 @@ export function startDots(
 
     let gig = null; // the concert photo at lattice size
     // A landmark stands on X, Y and fits in wd x hg, with its name in dots underneath. With left set, X is its left edge.
-    function monument(id, X, Y, wd, hg, left) {
-        const [name, wide, tall] = LANDMARKS[id],
+    function monument(t, id, X, Y, wd, hg, left) {
+        const [name, wide, tall, , frames] = LANDMARKS[id],
             k = min(hg / tall, wd / wide),
-            key = id + round(k * 100);
+            // it waves for a while, then rests
+            swing = still.matches
+                ? 0
+                : sin(t * 5.5) * clamp(sin(t * 0.9) * 3 + 1.4),
+            frame = frames ? round(((swing + 1) / 2) * (frames - 1)) : 0,
+            key = [id, round(k * 100), frame].join();
         if (!carved.has(key)) {
             if (carved.size > 30) carved.clear();
-            carved.set(key, chisel(id, k));
+            carved.set(key, chisel(id, k, frame));
         } else {
             const c = carved.get(key);
             carved.delete(key);
@@ -3172,8 +3177,8 @@ export function startDots(
             )
                 return;
             const at = corner
-                ? monument(id, x0, H - 15, W * 0.33, tall, true)
-                : monument(id, ...spot, R * 1.42, R * 1.06);
+                ? monument(t, id, x0, H - 15, W * 0.33, tall, true)
+                : monument(t, id, ...spot, R * 1.42, R * 1.06);
             if (globe.up !== globe.pick) {
                 globe.up = globe.pick;
                 globe.fly = [spot, at];
