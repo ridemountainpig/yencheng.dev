@@ -314,7 +314,7 @@ html:has(.dots) body {
 .dots #shows li + li {
     margin-top: 10px;
 }
-/* A ticket is 36 dots high at 3px a dot. Its edge, date and picture are dots; the words are text. */
+/* A ticket is 36 dots high at 3px a dot. Its edge, date and bars are dots; the words are text. */
 .dots .ticket {
     display: block;
     width: 100%;
@@ -350,6 +350,7 @@ html:has(.dots) body {
 }
 .dots .ticket .side + .side {
     transform: rotateX(180deg);
+    padding-right: 18px;
 }
 .dots .ticket canvas {
     position: absolute;
@@ -753,7 +754,7 @@ html:has(.dots) body {
     .dots .years {
         margin-top: 2px;
     }
-    .dots .ticket .side {
+    .dots .ticket .side:first-child {
         padding: 0 66px 0 99px;
     }
     .dots .ticket b {
