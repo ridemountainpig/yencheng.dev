@@ -34,9 +34,39 @@
             "name": "墾丁大灣遊憩區",
             "city": "Pingtung",
             "coordinates": [21.943984952940934, 120.79547238292533]
+        },
+        {
+            "name": "Legacy TERA",
+            "city": "Taipei"
+        },
+        {
+            "name": "PIPE Live Music",
+            "city": "Taipei"
+        },
+        {
+            "name": "迴響音樂展演空間",
+            "city": "Taichung"
         }
     ],
     "shows": [
+        {
+            "date": "2026-12-25",
+            "artist": "南西肯恩 NeciKen",
+            "title": "《怪物 The Monster》2026 X-mas",
+            "venue": "Legacy TERA"
+        },
+        {
+            "date": "2026-11-28",
+            "artist": "漁光倒 YuguangFall",
+            "title": "《我覺得，愛是⋯》台中加場",
+            "venue": "迴響音樂展演空間"
+        },
+        {
+            "date": "2026-11-14",
+            "artist": "漁光倒 YuguangFall",
+            "title": "《我覺得，愛是⋯》",
+            "venue": "PIPE Live Music"
+        },
         {
             "date": "2026-09-23",
             "artist": "南西肯恩 NeciKen × 傻子與白痴 FOOL AND IDIOT",

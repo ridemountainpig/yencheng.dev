@@ -8,6 +8,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
             lastModified: new Date(),
         },
         {
+            url: "https://yencheng.dev/about",
+            priority: 0.9,
+            lastModified: new Date(),
+        },
+        {
             url: "https://yencheng.dev/portfolio",
             priority: 0.9,
             lastModified: new Date(),
@@ -25,6 +30,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         {
             url: "https://yencheng.dev/raycast",
             priority: 0.85,
+            lastModified: new Date(),
+        },
+        {
+            url: "https://yencheng.dev/writing",
+            priority: 0.8,
             lastModified: new Date(),
         },
         {

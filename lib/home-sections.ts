@@ -1,74 +1,31 @@
-const HOME_SECTION_QUERY_PARAM = "section";
-
-const HOME_SECTION_ALIASES = {
-    about: "portfolio",
-    contact: "footer",
-    intro: "home",
-    project: "portfolio",
-    projects: "portfolio",
-    work: "portfolio",
-    works: "portfolio",
-} as const;
-
+/** The scenes of the home page, in order. Each one is also a route. */
 export const HOME_SECTIONS = [
     "home",
+    "about",
     "portfolio",
     "travel",
     "live",
     "raycast",
-    "footer",
+    "writing",
 ] as const;
 
 export type HomeSection = (typeof HOME_SECTIONS)[number];
-type QueryValue = string | string[] | undefined;
 
-/** Names shown in the section nav and read out for each section landmark. */
+/** Names shown in the menu. */
 export const HOME_SECTION_LABELS: Record<HomeSection, string> = {
-    home: "Home",
-    portfolio: "Portfolio",
+    home: "Hello",
+    about: "About",
+    portfolio: "Work",
     travel: "Travel",
-    live: "Live Shows",
+    live: "Live",
     raycast: "Raycast",
-    footer: "Contact",
+    writing: "Writing",
 };
 
-function normalizeQueryValue(value: QueryValue) {
-    if (Array.isArray(value)) {
-        return value[0]?.trim().toLowerCase();
-    }
-
-    return value?.trim().toLowerCase();
+export function isHomeSection(value: string): value is HomeSection {
+    return (HOME_SECTIONS as readonly string[]).includes(value);
 }
 
-export function getHomeSectionIndexFromQuery(value: QueryValue) {
-    const normalizedValue = normalizeQueryValue(value);
-
-    if (!normalizedValue) {
-        return 0;
-    }
-
-    const aliasedValue =
-        HOME_SECTION_ALIASES[
-            normalizedValue as keyof typeof HOME_SECTION_ALIASES
-        ] ?? normalizedValue;
-
-    const sectionIndex = HOME_SECTIONS.indexOf(aliasedValue as HomeSection);
-
-    if (sectionIndex !== -1) {
-        return sectionIndex;
-    }
-
-    const parsedIndex = Number.parseInt(normalizedValue, 10);
-
-    if (Number.isNaN(parsedIndex)) {
-        return 0;
-    }
-
-    return Math.min(Math.max(parsedIndex, 0), HOME_SECTIONS.length - 1);
+export function homeSectionPath(section: HomeSection) {
+    return section === "home" ? "/" : `/${section}`;
 }
-
-export function getHomeSectionFromIndex(index: number) {
-    return HOME_SECTIONS[index] ?? HOME_SECTIONS[0];
-}
-
-export { HOME_SECTION_QUERY_PARAM };

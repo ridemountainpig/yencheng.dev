@@ -18,12 +18,12 @@ const nextConfig: NextConfig = {
             },
             {
                 source: "/contact",
-                destination: "/footer",
+                destination: "/",
                 permanent: true,
             },
             {
-                source: "/about",
-                destination: "/portfolio",
+                source: "/footer",
+                destination: "/",
                 permanent: true,
             },
             {
