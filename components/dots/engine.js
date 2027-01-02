@@ -127,6 +127,7 @@ export function startDots(
         top0 = 0; // P = pitch in px, top0 = the same, but always leaving some room on phones
     let L, C, T, TC, mask; // picture level, colour (0 white, 1 coral, the rest in PALETTE), dot target, its colour, text mask
     let px, py, vx, vy, b, cell, coral, sx, sy, wait;
+    let ox, oy; // how far a dot sits from the middle of its cell, in cells; only the face on Work uses it
     let scene = 0,
         cloud = 0,
         held = false,
@@ -156,6 +157,8 @@ export function startDots(
         cv.height = vh * dpr;
         cv.style.width = vw + "px";
         cv.style.height = vh + "px";
+        ox = new Float32Array(NA);
+        oy = new Float32Array(NA);
         px = new Float32Array(NA);
         py = new Float32Array(NA);
         vx = new Float32Array(NA);
@@ -199,6 +202,8 @@ export function startDots(
                     : fine);
         low.width = W;
         low.height = H;
+        ox.fill(0);
+        oy.fill(0);
         measure();
     }
     // Every dot straight onto its own cell; dots beyond the lattice stay dark.
@@ -207,8 +212,8 @@ export function startDots(
             cell[i] = i;
             vx[i] = vy[i] = 0;
             if (i < N) {
-                px[i] = hx(i);
-                py[i] = hy(i);
+                px[i] = hx(i) + ox[i] * P;
+                py[i] = hy(i) + oy[i] * P;
                 b[i] = T[i];
                 coral[i] = TC[i];
             } else b[i] = 0;
@@ -741,7 +746,7 @@ export function startDots(
         if (still.matches && !cloud) settle();
     };
     gigPhoto.src = crowd;
-    // Yen's own avatar, dot for dot the one on the blog and the share image. k is the space between its dots in cells, x0 and y0 its corner, and nothing is drawn from the row end on.
+    // Yen's own avatar, dot for dot the one on the blog and the share image. k is the space between its dots in cells, whole or not, x0 and y0 its corner, and nothing is drawn from the row end on.
     // The pupils follow the pointer; where they usually are, the lenses are filled in first.
     function face(k, x0, y0, end, ex, ey, t, behind) {
         const blink = t % 4.2 < 0.14,
@@ -762,10 +767,15 @@ export function startDots(
                         : hypot((i - eye - dx) / 1.75, (j - 30.7 - dy) / 3.2);
                     wide *= clamp((off - 0.85) / 0.4);
                 }
-                const X = x0 + i * k,
-                    Y = y0 + j * k;
-                if (Y + k / 2 >= end || X < 0 || X >= W || Y < 0) continue;
-                if (behind && L[Y * W + X] > 0) continue;
+                const fx = x0 + i * k,
+                    fy = y0 + j * k,
+                    X = round(fx),
+                    Y = round(fy);
+                if (fy + k / 2 >= end || X < 0 || X >= W || Y < 0) continue;
+                const o = Y * W + X;
+                if (behind && L[o] > 0) continue;
+                ox[o] = fx - X;
+                oy[o] = fy - Y;
                 lay(
                     X,
                     Y,
@@ -2951,13 +2961,15 @@ export function startDots(
         portfolio(t) {
             // Yen, drawn small, looking over Yen's own laptop, stickers where they really are.
             stars(narrow ? 24 : 60, 0, t, H);
+            ox.fill(0);
+            oy.fill(0);
             const p = lap.q * lap.q * (3 - 2 * lap.q),
                 top = top0 + lap.shift * (lap.to ? 1 - p : p),
                 room = narrow ? H - top - 2 : H - 5,
                 most = min(narrow ? W * 0.94 : W * 0.5, room / 1.08),
-                fits = (n) => (room - 43 * n - 3) / DEEP, // the laptop that leaves room for the face down to its smile
-                dot = [4, 3, 2].find((n) => fits(n) > most * 0.85) ?? 1,
-                lw = min(most, fits(dot)),
+                HEAD = 1 / 90, // the space between the dots of the face, in shares of the laptop: the head is half as wide
+                dot = max(1, min(most, (room - 3) / (DEEP + 43 * HEAD)) * HEAD),
+                lw = min(most, (room - 3 - 43 * dot) / DEEP), // leaves room for the face down to its smile
                 k = lw / 1424,
                 lh = lw * DEEP,
                 cx = !narrow
@@ -3965,8 +3977,8 @@ export function startDots(
                 ty = sy[i];
                 k = 60;
             } else {
-                tx = hx(c);
-                ty = hy(c);
+                tx = hx(c) + ox[c] * P;
+                ty = hy(c) + oy[c] * P;
                 k = 95;
                 b[i] += (goal - b[i]) * min(1, grip * 2.6);
                 if (hypot(px[i] - tx, py[i] - ty) < P * 14 || goal === 0)
