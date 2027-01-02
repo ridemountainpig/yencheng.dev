@@ -135,7 +135,7 @@ const SHADER = `
     }
 `;
 
-/** Returns null without WebGL. */
+/** Starts compiling the shader; on a phone that takes a while, so do it before the first touch. Returns null without WebGL. */
 export function pressGlass(after) {
     const cv = document.createElement("canvas"),
         gl = cv.getContext("webgl", { alpha: true, antialias: false });
@@ -154,21 +154,30 @@ export function pressGlass(after) {
         gl.attachShader(pr, o);
     }
     gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        new Float32Array([-1, -1, 3, -1, -1, 3]),
-        gl.STATIC_DRAW,
-    );
-    const a = gl.getAttribLocation(pr, "a");
-    gl.enableVertexAttribArray(a);
-    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    const at = {};
-    for (let i = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); i--; ) {
-        const { name } = gl.getActiveUniform(pr, i);
-        at[name.replace("[0]", "")] = gl.getUniformLocation(pr, name);
+    const aside = gl.getExtension("KHR_parallel_shader_compile"),
+        at = {};
+    let state = "compiling";
+    // Asking for the result waits for it.
+    function finish() {
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+            state = "broken";
+            return;
+        }
+        state = "ready";
+        gl.useProgram(pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 3, -1, -1, 3]),
+            gl.STATIC_DRAW,
+        );
+        const a = gl.getAttribLocation(pr, "a");
+        gl.enableVertexAttribArray(a);
+        gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        for (let i = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); i--; ) {
+            const { name } = gl.getActiveUniform(pr, i);
+            at[name.replace("[0]", "")] = gl.getUniformLocation(pr, name);
+        }
     }
     cv.className = "glass";
     cv.hidden = true;
@@ -176,11 +185,23 @@ export function pressGlass(after) {
     after.after(cv);
     return {
         canvas: cv,
+        /** True once the shader is compiled. wait: do not come back without an answer. */
+        ready(wait) {
+            if (
+                state === "compiling" &&
+                (wait ||
+                    !aside ||
+                    gl.getProgramParameter(pr, aside.COMPLETION_STATUS_KHR))
+            )
+                finish();
+            return state === "ready";
+        },
         /**
          * win: the window, in cells of P px. x, y: where it was touched, in px.
          * age: seconds since then. back: the glass is on its way out.
+         * unseen: only warm up, the first picture is the slowest.
          */
-        draw(win, { P, dpr, t, x, y, age, back }) {
+        draw(win, { P, dpr, t, x, y, age, back, unseen }) {
             const left = floor(win.x * P),
                 top = floor(win.y * P),
                 w = Math.ceil(win.w * P),
@@ -192,7 +213,7 @@ export function pressGlass(after) {
                 cv.height = H;
             }
             cv.style.cssText = `left:${left}px;top:${top}px;width:${w}px;height:${h}px`;
-            cv.hidden = false;
+            cv.hidden = !!unseen;
             gl.viewport(0, 0, W, H);
             gl.uniform2f(at.res, W, H);
             gl.uniform2f(at.org, left * dpr, top * dpr);

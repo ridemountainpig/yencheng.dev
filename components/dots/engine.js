@@ -3458,7 +3458,7 @@ export function startDots(
     }
 
     /* ---------- a touch turns the dots in the window into real glass, and back ---------- */
-    const casement = { at: null, touch: null }; // where the window is, and the touch the glass spreads from
+    const casement = { at: null, touch: null, warm: false }; // where the window is, and the touch the glass spreads from
     let glass; // made at the first touch; null without WebGL
     const onPane = (e) => {
         const a = scene === WRITING && !cloud && casement.at;
@@ -3468,8 +3468,10 @@ export function startDots(
             abs(e.clientY / P - a.y - a.h / 2) < a.h / 2
         );
     };
-    /** False when there is no glass to show. */
-    function touchPane(e) {
+    const SPREAD = 1.6, // seconds
+        now = () => performance.now() / 1000; // the clock falls behind when frames are slow
+    /** Gets the glass ready while nobody has touched the window yet. */
+    function warmUp() {
         if (glass === undefined) {
             glass = pressGlass(cv);
             if (glass)
@@ -3477,25 +3479,40 @@ export function startDots(
                     unglaze();
                     glass = null;
                 });
+        } else if (glass && !casement.warm && glass.ready()) {
+            casement.warm = true;
+            glass.draw(casement.at, {
+                P,
+                dpr,
+                t: clock,
+                x: 0,
+                y: 0,
+                age: 0,
+                unseen: true,
+            });
         }
-        if (!glass) return false;
+    }
+    /** False when there is no glass to show. */
+    function touchPane({ clientX: x, clientY: y }) {
+        if (glass === undefined) warmUp();
+        if (!glass?.ready(true)) return false;
         const { touch } = casement;
         if (still.matches) {
             if (touch) unglaze();
-            else casement.touch = { x: 0, y: 0, t: -99 };
+            else casement.touch = { x, y, t: -99 };
             render();
             return true;
         }
-        if (touch && clock - touch.t < 1.6) return true; // still spreading
-        casement.touch = {
-            x: e.clientX,
-            y: e.clientY,
-            t: clock,
-            back: !!touch && !touch.back,
-        };
+        const age = touch ? now() - touch.t : SPREAD;
+        if (age < SPREAD) {
+            // A quick second tap is the same wish; a later one waits for the glass to settle.
+            if (age > 0.6) touch.next = { clientX: x, clientY: y };
+            return true;
+        }
+        casement.touch = { x, y, t: now(), back: !!touch && !touch.back };
         for (let i = 0; i < NA; i++) {
-            const a = px[i] - e.clientX,
-                c = py[i] - e.clientY,
+            const a = px[i] - x,
+                c = py[i] - y,
                 d = hypot(a, c) + 1,
                 m = 230 * Math.exp(-d / (casement.at.pane * P * 0.6));
             vx[i] += (a / d) * m;
@@ -3509,9 +3526,17 @@ export function startDots(
     }
     function glaze() {
         const { at: win, touch } = casement;
-        if (!touch || !win) return;
-        const age = clock - touch.t;
-        if (touch.back && age > 1.6) unglaze();
+        if (!win || scene !== WRITING) return;
+        if (!touch) {
+            if (!cloud) warmUp();
+            return;
+        }
+        const age = now() - touch.t;
+        if (age > SPREAD && touch.next) {
+            const { next } = touch;
+            touch.next = null;
+            touchPane(next);
+        } else if (touch.back && age > SPREAD) unglaze();
         else glass.draw(win, { ...touch, P, dpr, age, t: clock });
     }
 
@@ -4250,7 +4275,13 @@ export function startDots(
             pane: onPane(e),
         };
         hold = setTimeout(() => {
-            if (down && !down.moved && !still.matches && !busy) {
+            if (
+                down &&
+                !down.moved &&
+                !down.pane && // a slow tap on the window is still a tap
+                !still.matches &&
+                !busy
+            ) {
                 held = true;
                 mix = 1;
                 scatter();
@@ -4325,7 +4356,11 @@ export function startDots(
         } else if (e.type === "pointercancel") {
             if (held) go(scene);
         } else if (!held && !d.moved && d.pin >= 0) pick(d.pin);
-        else if (!held && !d.moved && d.pane && touchPane(e)) {
+        else if (
+            d.pane &&
+            hypot(dx, e.clientY - d.y) < 30 && // a finger slips a little
+            touchPane(e)
+        ) {
             // the window answered
         } else if (held || !d.moved) go(scene + (e.clientX < vw / 2 ? -1 : 1));
         else if (
@@ -4365,8 +4400,9 @@ export function startDots(
                 return;
             const dx = e.clientX - a.x,
                 dy = e.clientY - a.y;
+            if (hypot(dx, dy) < 30 && onPane(e) && touchPane(e)) return;
             if (hypot(dx, dy) < 9) {
-                if (!e.target.closest(own) && !(onPane(e) && touchPane(e)))
+                if (!e.target.closest(own))
                     go(scene + (e.clientX < vw / 2 ? -1 : 1));
             } else if (
                 e.pointerType !== "mouse" &&
