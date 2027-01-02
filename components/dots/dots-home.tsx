@@ -7,15 +7,19 @@ import { usePathname } from "next/navigation";
 import { JOBS, POSTS, PROJECTS, type Command } from "@/components/dots/content";
 import Tickets, { type Show } from "@/components/dots/tickets";
 import type { Place } from "@/components/dots/travel-places";
+import { WORDS } from "@/components/dots/words";
 import {
-    HOME_SECTION_LABELS,
     HOME_SECTIONS,
     homeSectionPath,
+    LANG,
+    parseHomePath,
     type HomeSection,
+    type Locale,
 } from "@/lib/home-sections";
 import "./dots.css";
 
 interface DotsHomeProps {
+    locale: Locale;
     /** Section the route points at. */
     initialSection: HomeSection;
     /** Document title of each section. */
@@ -32,8 +36,10 @@ interface DotsHomeProps {
  * The words are plain HTML; engine.js draws the dots on the canvas and shows
  * one section at a time. It owns the hidden attributes and the headings'
  * letters after the first render, so nothing here re-renders on navigation.
+ * Give it the locale as its key: another language starts it again.
  */
 export default function DotsHome({
+    locale,
     initialSection,
     titles,
     places,
@@ -46,6 +52,11 @@ export default function DotsHome({
     const root = useRef<HTMLDivElement>(null);
     const section = useRef(initialSection);
     const pathname = usePathname();
+    const words = WORDS[locale];
+    const other = locale === "en" ? "zh" : "en";
+    const here = parseHomePath(
+        (pathname ?? "").split("/").filter(Boolean),
+    ).section;
 
     useEffect(() => {
         let stop: (() => void) | undefined;
@@ -55,12 +66,13 @@ export default function DotsHome({
             stop = startDots(root.current, {
                 places,
                 commands,
+                words,
                 sections: HOME_SECTIONS,
                 initial: section.current,
                 crowd: "/dots/crowd.webp",
                 onSection: (next: HomeSection) => {
                     section.current = next;
-                    const path = homeSectionPath(next);
+                    const path = homeSectionPath(next, locale);
                     if (window.location.pathname !== path) {
                         window.history.replaceState(null, "", path);
                     }
@@ -72,7 +84,7 @@ export default function DotsHome({
             left = true;
             stop?.();
         };
-    }, [places, commands, titles]);
+    }, [places, commands, titles, words, locale]);
 
     // Next answers replaceState by putting the route's own title back, so set
     // it again once the new pathname is in.
@@ -80,30 +92,29 @@ export default function DotsHome({
         document.title = titles[section.current];
     }, [pathname, titles]);
 
+    // The layout is shared by both languages, so it can't say which one this is.
+    useEffect(() => {
+        document.documentElement.lang = LANG[locale];
+        return () => {
+            document.documentElement.lang = LANG.en;
+        };
+    }, [locale]);
+
     const page = (id: HomeSection) => ({ id, hidden: id !== initialSection });
 
     return (
-        <div className="dots" ref={root}>
+        <div className="dots" lang={LANG[locale]} ref={root}>
             <canvas id="c" aria-hidden="true" />
             <main>
                 <section {...page("home")}>
                     <h1>
-                        <span>Yen</span>
-                        <span>Cheng</span>
-                        <span>Lin</span>
+                        {words.name.map((part) => (
+                            <span key={part}>{part}</span>
+                        ))}
                     </h1>
+                    <p>{words.intro}</p>
                     <p>
-                        I’m a full-stack developer in Taichung, Taiwan, and a
-                        Raycast Ambassador. I build web apps and extensions in
-                        the open, coffee in hand.
-                    </p>
-                    <p>
-                        Online I’m ridemountainpig, and yes, that’s me on the
-                        boar.{" "}
-                        <span className="tip">
-                            Tap the right side for the next page, the left to go
-                            back.
-                        </span>
+                        {words.online} <span className="tip">{words.tip}</span>
                     </p>
                     <div className="links">
                         <a href="https://github.com/ridemountainpig">GitHub</a>
@@ -111,103 +122,108 @@ export default function DotsHome({
                         <a href="https://www.linkedin.com/in/iamyencheng/">
                             LinkedIn
                         </a>
-                        <Link href="/photo">Photos</Link>
+                        <Link href="/photo">{words.photos}</Link>
                         <Link href="/instagram">Instagram</Link>
                     </div>
                 </section>
 
                 <section {...page("about")}>
-                    <h2>About</h2>
-                    <h3>Experience</h3>
+                    <h2>{words.about}</h2>
+                    <h3>{words.experience}</h3>
                     <ul className="rows" id="jobs">
                         {JOBS.map((job) => (
                             <li key={job.company}>
                                 <div className="r">
-                                    <small>{job.dates}</small>
+                                    <small>{job.dates[locale]}</small>
                                     <span>
                                         <b>
                                             <a href={job.href}>{job.company}</a>
                                         </b>{" "}
-                                        {job.role}
-                                        {job.about && <em>{job.about}</em>}
+                                        {job.role[locale]}
+                                        {job.about && (
+                                            <em>{job.about[locale]}</em>
+                                        )}
                                     </span>
                                 </div>
                             </li>
                         ))}
                     </ul>
-                    <h3>Education</h3>
+                    <h3>{words.education}</h3>
                     <ul className="rows">
                         <li>
                             <div className="r">
-                                <small>Sep 2024 – Jul 2026</small>
+                                <small>{words.studied}</small>
                                 <span>
-                                    <b>Feng Chia University</b>{" "}
-                                    <i>M.S. in Computer Science</i>
+                                    <b>{words.school}</b> <i>{words.degree}</i>
                                 </span>
                             </div>
                         </li>
                     </ul>
                     <div className="links">
                         <a href="https://resume.yencheng.dev/">
-                            Read my full resume
+                            {words.resume}
                         </a>
                     </div>
                 </section>
 
                 <section {...page("portfolio")}>
-                    <h2>Work</h2>
+                    <h2>{words.work}</h2>
                     <ul className="rows">
                         {PROJECTS.map((project) => (
                             <li key={project.name}>
                                 <div className="r">
                                     <b>
-                                        <a href={project.href}>
+                                        <a
+                                            href={
+                                                typeof project.href === "string"
+                                                    ? project.href
+                                                    : project.href[locale]
+                                            }
+                                        >
                                             {project.name}
                                         </a>
                                     </b>
-                                    <small>{project.about}</small>
+                                    <small>{project.about[locale]}</small>
                                 </div>
                             </li>
                         ))}
                         <li className="more">
                             <a href="https://github.com/ridemountainpig">
-                                More on GitHub
+                                {words.moreWork}
                             </a>
                         </li>
                     </ul>
                     <button id="turn" type="button" aria-pressed="false">
-                        Turn my laptop around
+                        {words.turn}
                     </button>
                 </section>
 
                 <section {...page("travel")}>
-                    <h2>Travel</h2>
+                    <h2>{words.travel}</h2>
                     <p>
-                        {flights} flights and{" "}
-                        {distanceKm.toLocaleString("en-US")} km so far. Pick a
-                        place to see its landmark rise, or drag the globe.
+                        {words.flown(
+                            flights,
+                            distanceKm.toLocaleString("en-US"),
+                        )}
                     </p>
                     <div className="places" id="places">
-                        {places.map(([name], i) => (
+                        {places.map(([name, , , , , label], i) => (
                             <button
                                 key={name}
                                 type="button"
                                 id={`place-${i}`}
                                 aria-pressed="false"
                             >
-                                {name}
+                                {label}
                             </button>
                         ))}
                     </div>
                 </section>
 
                 <section {...page("live")}>
-                    <h2>Live shows</h2>
-                    <p>
-                        {shows.length} shows since {since}. Tap a ticket to turn
-                        it over.
-                    </p>
-                    <Tickets shows={shows} />
+                    <h2>{words.live}</h2>
+                    <p>{words.seen(shows.length, since)}</p>
+                    <Tickets shows={shows} words={words} />
                 </section>
 
                 <section {...page("raycast")}>
@@ -217,8 +233,8 @@ export default function DotsHome({
                             <input
                                 id="ask"
                                 type="text"
-                                placeholder="Search, or type anything"
-                                aria-label="Search my Raycast extensions, or type anything to see it in dots"
+                                placeholder={words.search}
+                                aria-label={words.searchLabel}
                                 autoComplete="off"
                                 autoCapitalize="off"
                                 spellCheck={false}
@@ -241,7 +257,8 @@ export default function DotsHome({
                                 aria-expanded="false"
                                 aria-controls="acts"
                             >
-                                Actions<kbd>⌘</kbd>
+                                {words.actions}
+                                <kbd>⌘</kbd>
                                 <kbd>K</kbd>
                             </button>
                         </div>
@@ -255,24 +272,26 @@ export default function DotsHome({
                                 <kbd>↵</kbd>
                             </button>
                             <button type="button" data-a="1">
-                                Copy link
+                                {words.copy}
                             </button>
                             <button type="button" data-a="2">
-                                Shake the dots
+                                {words.shake}
                             </button>
                         </div>
                     </div>
                 </section>
 
                 <section {...page("writing")}>
-                    <h2>Writing</h2>
+                    <h2>{words.writing}</h2>
                     <ul className="rows">
                         {POSTS.map((post) => (
-                            <li key={post.href}>
+                            <li key={post.href.en}>
                                 <div className="r">
-                                    <small>{post.date}</small>
+                                    <small>{post.date[locale]}</small>
                                     <b>
-                                        <a href={post.href}>{post.title}</a>
+                                        <a href={post.href[locale]}>
+                                            {post.title[locale]}
+                                        </a>
                                     </b>
                                 </div>
                             </li>
@@ -280,22 +299,30 @@ export default function DotsHome({
                     </ul>
                 </section>
             </main>
-            <nav id="scenes" aria-label="Scenes">
+            <nav id="scenes" aria-label={words.scenes}>
                 {HOME_SECTIONS.map((id) => (
                     <a
                         key={id}
-                        href={homeSectionPath(id)}
+                        href={homeSectionPath(id, locale)}
                         data-section={id}
                         aria-current={
                             id === initialSection ? "page" : undefined
                         }
                     >
-                        {HOME_SECTION_LABELS[id]}
+                        {words.menu[id]}
                     </a>
                 ))}
-                <small>
-                    Click the right side for the next page, the left to go back.
-                </small>
+                <small>{words.hint}</small>
+                <Link
+                    className="lang"
+                    href={homeSectionPath(here, other)}
+                    hrefLang={LANG[other]}
+                    lang={LANG[other]}
+                    replace
+                    scroll={false}
+                >
+                    {other === "zh" ? "中文" : "English"}
+                </Link>
             </nav>
         </div>
     );

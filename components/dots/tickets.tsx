@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { drawTicket } from "./ticket-art";
+import type { Words } from "./words";
 
 export type Show = {
     year: string;
-    /** Such as "25 Dec". */
+    /** In English, for the dots on the ticket, such as "25 Dec". */
     day: string;
     /** Such as "Friday 25 December 2026". */
     date: string;
@@ -20,9 +21,10 @@ interface TicketProps {
     show: Show;
     /** 1 is the first show. */
     number: number;
+    words: Words;
 }
 
-function Ticket({ show, number }: TicketProps) {
+function Ticket({ show, number, words }: TicketProps) {
     const button = useRef<HTMLButtonElement>(null);
     const press = useRef<[number, number]>([0, 0]);
     const [turned, setTurned] = useState(false);
@@ -63,7 +65,7 @@ function Ticket({ show, number }: TicketProps) {
                 </span>
                 <span className="side" aria-hidden={!turned}>
                     <canvas aria-hidden="true" />
-                    <span className="said">Show {number}</span>
+                    <span className="said">{words.show(number)}</span>
                     <b>{show.title}</b>
                     <small>{show.date}</small>
                 </span>
@@ -72,7 +74,13 @@ function Ticket({ show, number }: TicketProps) {
     );
 }
 
-export default function Tickets({ shows }: { shows: Show[] }) {
+export default function Tickets({
+    shows,
+    words,
+}: {
+    shows: Show[];
+    words: Words;
+}) {
     const list = useRef<HTMLUListElement>(null);
     const years = [...new Set(shows.map((show) => show.year))];
     const [year, setYear] = useState(years[0]);
@@ -83,7 +91,7 @@ export default function Tickets({ shows }: { shows: Show[] }) {
 
     return (
         <>
-            <div className="years" role="group" aria-label="Jump to a year">
+            <div className="years" role="group" aria-label={words.years}>
                 {years.map((y) => (
                     <button
                         key={y}
@@ -111,7 +119,7 @@ export default function Tickets({ shows }: { shows: Show[] }) {
                 id="shows"
                 ref={list}
                 tabIndex={0}
-                aria-label="Every show, newest first"
+                aria-label={words.shows}
                 onScroll={(e) => {
                     const el = e.currentTarget;
                     const items = [...el.children] as HTMLElement[];
@@ -125,7 +133,11 @@ export default function Tickets({ shows }: { shows: Show[] }) {
             >
                 {shows.map((show, i) => (
                     <li key={show.date + show.name} data-year={show.year}>
-                        <Ticket show={show} number={shows.length - i} />
+                        <Ticket
+                            show={show}
+                            number={shows.length - i}
+                            words={words}
+                        />
                     </li>
                 ))}
             </ul>

@@ -11,13 +11,14 @@ import { SPRITES } from "./sprites";
 /**
  * Runs the page inside root and returns a function that stops it.
  * places: [name, longitude, latitude, start of the leg, country], newest first.
- * commands: rows of the Raycast window. onSection: called with the section on show.
+ * commands: rows of the Raycast window. words: see words.ts. onSection: called with the section on show.
  */
 export function startDots(
     root,
     {
         places: PLACES,
         commands: CMDS,
+        words: WORDS,
         sections: IDS,
         initial,
         crowd,
@@ -251,14 +252,15 @@ export function startDots(
         const els = s.querySelectorAll(
             "h1 span,h2,section>p,#portfolio li,#writing li,#about li,#about h3,.links,.places,.years,#turn,#shows",
         );
-        for (const e of els) {
+        for (const e of [...els, root.querySelector(".lang")]) {
             const range = document.createRange();
             range.selectNodeContents(e);
             for (const r of e.id === "shows"
                 ? [e.getBoundingClientRect()]
                 : range.getClientRects()) {
                 if (!r.width) continue;
-                end = max(end, r.bottom);
+                // on a wide page the language switch is in the menu, below everything
+                if (!e.matches(".lang")) end = max(end, r.bottom);
                 const pad = 9,
                     x0 = max(0, floor((r.left - pad) / P)),
                     x1 = min(W, Math.ceil((r.right + pad) / P)),
@@ -3667,11 +3669,12 @@ export function startDots(
         }
     }
 
-    const GLYPH = "abcdefghikmnoprstuvwxyz";
+    const GLYPH = "abcdefghikmnoprstuvwxyz",
+        HAN = "山豬點陣咖啡東京旅行現場文章程式開源票根地球"; // Chinese letters scramble into letters as wide as they are
     const heads = [...root.querySelectorAll("h1 span,h2")];
     heads.forEach((h) => {
         h.dataset.t = h.textContent;
-        h.parentNode.closest("h1")?.setAttribute("aria-label", "Yen Cheng Lin");
+        h.parentNode.closest("h1")?.setAttribute("aria-label", WORDS.fullName);
         if (h.tagName === "H2") h.setAttribute("aria-label", h.textContent);
     });
     let mix = 0; // 0 = readable, 1 = every letter scrambled
@@ -3685,9 +3688,11 @@ export function startDots(
                     c === " " ||
                     ((i + 0.5) / s.length > mix * 1.2 - 0.1 && mix < 1)
                         ? c
-                        : c < "a"
-                          ? GLYPH[floor(random() * 23)].toUpperCase()
-                          : GLYPH[floor(random() * 23)];
+                        : c > "\u2e80"
+                          ? HAN[floor(random() * HAN.length)]
+                          : c < "a"
+                            ? GLYPH[floor(random() * 23)].toUpperCase()
+                            : GLYPH[floor(random() * 23)];
             }
             if (h.textContent !== o) h.textContent = o;
         }
@@ -3698,7 +3703,7 @@ export function startDots(
         IDS.forEach((id, i) => {
             $(id).hidden = i !== n;
         });
-        root.querySelectorAll("#scenes a").forEach((a, i) =>
+        root.querySelectorAll("#scenes [data-section]").forEach((a, i) =>
             i === n
                 ? a.setAttribute("aria-current", "page")
                 : a.removeAttribute("aria-current"),
@@ -3743,7 +3748,7 @@ export function startDots(
             const c = hits[sel],
                 url = c ? c.href : "";
             navigator.clipboard?.writeText(url).then(
-                () => toast("Link copied"),
+                () => toast(WORDS.copied),
                 () => toast(url),
             );
             if (!navigator.clipboard) toast(url);
@@ -3831,17 +3836,11 @@ export function startDots(
                     group = c.group;
                     return `${head}<a href="${esc(c.href)}" data-i="${i}"><canvas width="56" height="56"></canvas><span>${esc(c.name)}</span>${c.about ? `<i>${esc(c.about)}</i>` : ""}<small>${esc(c.note)}</small></a>`;
                 })
-                .join("") ||
-            "<p>I haven’t made that one, so here it is in dots.</p>";
+                .join("") || `<p>${WORDS.notMine}</p>`;
         $("cmds")
             .querySelectorAll("canvas")
             .forEach((k, i) => badgeOf(k, hits[i].glyph));
-        $("count").textContent =
-            hits.length === 1
-                ? "1 result"
-                : hits.length
-                  ? hits.length + " results"
-                  : "No results";
+        $("count").textContent = WORDS.results(hits.length);
         menu(false);
         $("cmds").scrollTop = 0;
         choose(0);
@@ -3860,7 +3859,7 @@ export function startDots(
                     }
                 } else a.removeAttribute("aria-current");
             });
-        $("kind").textContent = c ? c.kind : "Not found";
+        $("kind").textContent = c ? c.kind : WORDS.notFound;
         $("open").hidden = !c;
         if (c) {
             $("open").href = c.href;
@@ -4166,7 +4165,7 @@ export function startDots(
         if (scene === WORK) measure();
         lap.shift = now || scene !== WORK ? 0 : was - top0;
         $("turn").setAttribute("aria-pressed", !!to);
-        $("turn").textContent = to ? "Turn it back" : "Turn my laptop around";
+        $("turn").textContent = to ? WORDS.turnBack : WORDS.turn;
         if (still.matches && scene === WORK) {
             lap.q = to;
             settle();
@@ -4485,7 +4484,7 @@ export function startDots(
         }
     });
     on($("scenes"), "click", (e) => {
-        const a = e.target.closest("a");
+        const a = e.target.closest("a[data-section]");
         if (a && !e.metaKey && !e.ctrlKey) {
             e.preventDefault();
             go(IDS.indexOf(a.dataset.section));

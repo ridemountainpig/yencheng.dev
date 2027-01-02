@@ -3,9 +3,10 @@ import {
     resolveAirport,
 } from "@/components/ui/flight-airports-utils";
 import type { TravelFlightLeg } from "@/components/travel-data";
+import type { Locale } from "@/lib/home-sections";
 
-/** [name, longitude, latitude, start of the leg that led there, country or region] */
-export type Place = [string, number, number, [number, number], string];
+/** [name in English, longitude, latitude, start of the leg that led there, country or region, name on the page] */
+export type Place = [string, number, number, [number, number], string, string];
 
 /** Where the trips start, so not places on the list. */
 const HOME_AIRPORTS = ["TPE", "RMQ"];
@@ -22,13 +23,31 @@ const NAMES: Record<string, string> = {
     KUL: "Kuala Lumpur",
 };
 
+const CHINESE: Record<string, string> = {
+    Tokyo: "東京",
+    Osaka: "大阪",
+    Asahikawa: "旭川",
+    Hakodate: "函館",
+    Kumamoto: "熊本",
+    Phuket: "普吉島",
+    Bangkok: "曼谷",
+    Zurich: "蘇黎世",
+    Dubai: "杜拜",
+    "Da Nang": "峴港",
+    Penghu: "澎湖",
+    "Hong Kong": "香港",
+    Sydney: "雪梨",
+    Bali: "峇里島",
+    "Kuala Lumpur": "吉隆坡",
+};
+
 /** Names the airport list spells in another way. FLAGS uses these too. */
 const COUNTRIES: Record<string, string> = {
     "Viet Nam": "Vietnam",
 };
 
 /** Every place in flight.json once, newest first, with the places of one country next to each other. */
-export function buildPlaces(legs: TravelFlightLeg[]): Place[] {
+export function buildPlaces(legs: TravelFlightLeg[], locale: Locale): Place[] {
     const places = new Map<string, Place>();
     for (const leg of [...legs].reverse()) {
         for (const [end, start] of [
@@ -46,6 +65,7 @@ export function buildPlaces(legs: TravelFlightLeg[]): Place[] {
                     ...resolveAirport(end),
                     resolveAirport(start),
                     COUNTRIES[country] ?? country,
+                    (locale === "zh" && CHINESE[name]) || name,
                 ]);
             }
         }
