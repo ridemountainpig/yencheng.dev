@@ -740,98 +740,140 @@ export function startDots(
         if (still.matches && !cloud) settle();
     };
     gigPhoto.src = crowd;
-    // Yen's own avatar, on its original 576 px square: hair, round glasses, eyes that follow the pointer.
+    // Yen's own avatar, the one on the blog, on its original 1024 px square: tousled hair, round glasses, eyes that follow the pointer.
     function face(ex, ey, t) {
         g.lineCap = g.lineJoin = "round";
-        disc(150, 330, 22, w(0.6));
-        disc(426, 330, 22, w(0.6));
-        let gr = g.createLinearGradient(150, 0, 430, 0);
-        gr.addColorStop(0, w(0.95));
-        gr.addColorStop(0.55, w(0.85));
-        gr.addColorStop(1, w(0.45));
-        g.fillStyle = gr;
-        g.beginPath();
-        g.roundRect(154, 190, 268, 250, 90);
-        g.fill();
-        g.fillStyle = "#000";
-        g.beginPath();
-        g.moveTo(138, 276);
-        g.bezierCurveTo(128, 160, 180, 96, 292, 98);
-        g.bezierCurveTo(410, 98, 452, 180, 436, 276);
-        g.lineTo(404, 268);
-        g.lineTo(272, 264);
-        g.lineTo(262, 214);
-        g.lineTo(254, 264);
-        g.lineTo(240, 262);
-        g.lineTo(233, 196);
-        g.lineTo(226, 266);
-        g.lineTo(166, 272);
-        g.closePath();
-        g.fill();
-        g.save();
-        g.clip();
-        gr = g.createRadialGradient(240, 130, 10, 260, 200, 230);
-        gr.addColorStop(0, w(0.5));
-        gr.addColorStop(0.6, w(0.2));
-        gr.addColorStop(1, w(0.08));
-        g.fillStyle = gr;
-        g.fillRect(100, 80, 380, 220);
-        for (let i = 0; i < 13; i++) {
-            const x = 150 + i * 23;
-            g.strokeStyle = w(i % 3 ? 0.42 : 0.75);
-            g.lineWidth = 4;
+        const oval = (x, y, rx, ry, col) => {
+            g.fillStyle = col;
             g.beginPath();
-            g.moveTo(286 + (x - 286) * 0.35, 104);
-            g.quadraticCurveTo(x + (x - 286) * 0.12, 150, x, 262);
-            g.stroke();
-        }
-        g.restore();
-        line(
-            [
-                [196, 276],
-                [222, 268],
-                [252, 276],
-            ],
-            "#000",
-            11,
-        );
-        line(
-            [
-                [322, 276],
-                [350, 268],
-                [378, 276],
-            ],
-            "#000",
-            11,
-        );
-        const blink = t % 4.2 < 0.14 ? 0.1 : 1;
-        for (const x of [216, 354]) {
-            g.fillStyle = w(0.35);
-            g.beginPath();
-            g.roundRect(x - 48, 284, 96, 84, 34);
+            g.ellipse(x, y, rx, ry, 0, 0, 7);
             g.fill();
-            g.fillStyle = w(1);
-            g.beginPath();
-            g.ellipse(x + 4, 326, 36, 30 * blink, 0, 0, 7);
-            g.fill();
-            if (blink === 1) {
-                disc(x + 4 + ex * 15, 326 + ey * 11, 17, "#000");
-                disc(x - 2 + ex * 15, 319 + ey * 11, 6, w(1));
-            }
-            g.strokeStyle = "#000";
-            g.lineWidth = 11;
-            g.beginPath();
-            g.roundRect(x - 50, 282, 100, 88, 36);
-            g.stroke();
-        }
+        };
+        oval(250, 510, 44, 68, w(0.75));
+        oval(748, 515, 62, 70, w(0.6));
         line(
             [
-                [266, 306],
-                [285, 300],
-                [304, 306],
+                [722, 514],
+                [738, 494],
+                [762, 490],
             ],
             "#000",
             10,
+        );
+        let gr = g.createLinearGradient(275, 0, 700, 0);
+        gr.addColorStop(0, w(0.95));
+        gr.addColorStop(0.6, w(0.88));
+        gr.addColorStop(1, w(0.6));
+        g.fillStyle = gr;
+        g.strokeStyle = "#000";
+        g.lineWidth = 14;
+        g.beginPath();
+        g.roundRect(274, 250, 424, 430, 130);
+        g.fill();
+        g.stroke();
+        // the short hair over the right ear
+        g.fillStyle = w(0.25);
+        g.beginPath();
+        g.moveTo(676, 360);
+        g.lineTo(790, 400);
+        g.lineTo(752, 446);
+        g.lineTo(698, 484);
+        g.closePath();
+        g.fill();
+        g.fillStyle = "#000";
+        const hair = new Path2D();
+        hair.moveTo(237, 402);
+        hair.bezierCurveTo(190, 350, 172, 290, 196, 232);
+        hair.lineTo(170, 222);
+        hair.quadraticCurveTo(212, 206, 232, 176);
+        hair.lineTo(216, 172);
+        hair.quadraticCurveTo(240, 124, 286, 104);
+        hair.lineTo(248, 102);
+        hair.quadraticCurveTo(300, 66, 366, 82);
+        hair.bezierCurveTo(390, 30, 450, 2, 512, 12);
+        hair.lineTo(480, 30);
+        hair.bezierCurveTo(590, 8, 700, 40, 768, 94);
+        hair.lineTo(738, 98);
+        hair.quadraticCurveTo(790, 116, 828, 152);
+        hair.lineTo(798, 158);
+        hair.bezierCurveTo(858, 220, 866, 340, 806, 414);
+        hair.quadraticCurveTo(740, 376, 672, 378);
+        hair.quadraticCurveTo(560, 356, 486, 388);
+        hair.quadraticCurveTo(470, 378, 452, 392);
+        hair.quadraticCurveTo(372, 366, 340, 284);
+        hair.quadraticCurveTo(306, 330, 322, 404);
+        hair.lineTo(298, 384);
+        hair.lineTo(272, 420);
+        hair.closePath();
+        g.fill(hair);
+        g.save();
+        g.clip(hair);
+        gr = g.createRadialGradient(330, 130, 10, 440, 220, 470);
+        gr.addColorStop(0, w(0.55));
+        gr.addColorStop(0.5, w(0.26));
+        gr.addColorStop(1, w(0.12));
+        g.fillStyle = gr;
+        g.fillRect(160, 0, 700, 430);
+        // the light catches a few strands by the crown
+        for (const [x, y, u, v] of [
+            [352, 112, 262, 176],
+            [330, 130, 244, 250],
+            [362, 140, 312, 236],
+            [392, 120, 388, 232],
+            [420, 112, 452, 190],
+            [470, 46, 400, 76],
+            [660, 62, 560, 40],
+        ])
+            line(
+                [
+                    [x, y],
+                    [u, v],
+                ],
+                w(0.85),
+                9,
+            );
+        g.restore();
+        g.strokeStyle = w(0.5);
+        g.lineWidth = 9;
+        g.stroke(hair);
+        const blink = t % 4.2 < 0.14;
+        for (const [x, eye] of [
+            [347, 360],
+            [573, 568],
+        ]) {
+            disc(x, 449, 84, w(1));
+            if (blink)
+                line(
+                    [
+                        [eye - 30, 449],
+                        [eye + 30, 449],
+                    ],
+                    "#000",
+                    14,
+                );
+            else oval(eye + ex * 30, 445 + ey * 20, 25, 44, "#000");
+            g.strokeStyle = "#000";
+            g.lineWidth = 18;
+            g.beginPath();
+            g.arc(x, 449, 84, 0, 7);
+            g.stroke();
+        }
+        line(
+            [
+                [430, 432],
+                [460, 420],
+                [489, 432],
+            ],
+            "#000",
+            16,
+        );
+        line(
+            [
+                [660, 434],
+                [716, 446],
+            ],
+            "#000",
+            14,
         );
     }
     const ready = (im) => im.complete && im.naturalWidth > 0;
@@ -3035,14 +3077,14 @@ export function startDots(
                 };
             if (p < 0.7) {
                 // ducks behind the laptop as it comes round
-                const z = min((room - lh - 4) / 272, (lw * 0.66) / 314);
+                const z = min((room - lh - 4) / 540, (lw * 0.66) / 622);
                 g.save();
                 g.translate(
-                    cx - 287 * z,
+                    cx - 510 * z,
                     ly -
-                        366 * z +
-                        2 * z * (1 + sin(t * 1.4)) +
-                        300 * z * min(1, p * 2.6),
+                        545 * z +
+                        4 * z * (1 + sin(t * 1.4)) +
+                        594 * z * min(1, p * 2.6),
                 );
                 g.scale(z, z);
                 face(lean, -up, t);
