@@ -2960,7 +2960,11 @@ export function startDots(
                 lw = min(most, fits(dot)),
                 k = lw / 1424,
                 lh = lw * DEEP,
-                cx = narrow ? W / 2 : W * 0.895 - lw / 2, // the space on its right turns the page
+                cx = !narrow
+                    ? W * 0.895 - lw / 2 // the space on its right turns the page
+                    : top0 < clear
+                      ? W * 0.95 - lw / 2 // beside the last link where the phone is too low to fit under it
+                      : W / 2,
                 ly = H - lh - 3;
             const near = ptr.x > -999,
                 lean = near
