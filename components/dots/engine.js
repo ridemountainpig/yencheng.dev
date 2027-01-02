@@ -1,8 +1,10 @@
 // The whole window is one lattice of dots. Each scene paints a tiny greyscale picture, one pixel per
 // lattice cell; ordered dithering turns it into dots. On a scene change every lit dot is thrown into a
 // cloud and then flies to a cell of the next picture.
+import { drawWindow, place } from "./begonia";
 import { FACE, FONT } from "./faces";
 import { PALETTE, weave } from "./flags";
+import { pressGlass } from "./glass";
 import { chisel, LANDMARKS } from "./landmarks";
 import { SPRITES } from "./sprites";
 
@@ -29,7 +31,8 @@ export function startDots(
         ABOUT = IDS.indexOf("about"),
         WORK = IDS.indexOf("portfolio"),
         TRAVEL = IDS.indexOf("travel"),
-        RAYCAST = IDS.indexOf("raycast");
+        RAYCAST = IDS.indexOf("raycast"),
+        WRITING = IDS.indexOf("writing");
     const stop = new AbortController(),
         { signal } = stop;
     const on = (target, type, fn, options) =>
@@ -110,7 +113,7 @@ export function startDots(
                     4 * o[(y % n) * n + (x % n)] +
                     [0, 2, 3, 1][(y >= n) * 2 + (x >= n)];
     }
-    let coarse, fine, finest, NA; // NA = dots in all, enough for the finer lattice
+    let coarse, fine, finest, glazed, NA; // NA = dots in all, enough for the finer lattice
     let vw,
         vh,
         dpr,
@@ -145,7 +148,8 @@ export function startDots(
         finest = gl
             ? grid(max(narrow ? 3.2 / dpr : 2.2, base * (narrow ? 0.4 : 0.42)))
             : fine;
-        NA = max(coarse.N, fine.N, finest.N);
+        glazed = grid(base * (narrow ? 0.54 : 0.5));
+        NA = max(coarse.N, fine.N, finest.N, glazed.N);
         if (gl) sheet = new Float32Array(NA * 4);
         cv.width = vw * dpr;
         cv.height = vh * dpr;
@@ -182,14 +186,16 @@ export function startDots(
             ...stamps(P),
         };
     };
-    // Work is full of small things: it runs on the finest lattice. Hello and Writing keep the coarse one.
+    // Work is full of small things: it runs on the finest lattice. Hello keeps the coarse one, and the glass on Writing has its own.
     function switchLattice() {
         ({ P, W, H, N, L, C, T, TC, mask, dots, DS } =
             scene === WORK
                 ? finest
-                : scene === HOME_PAGE || scene > RAYCAST
-                  ? coarse
-                  : fine);
+                : scene === WRITING
+                  ? glazed
+                  : scene === HOME_PAGE
+                    ? coarse
+                    : fine);
         low.width = W;
         low.height = H;
         measure();
@@ -3414,142 +3420,14 @@ export function startDots(
             );
         },
         writing(t) {
-            const cx = narrow ? W * 0.5 : W * 0.76,
-                tall = narrow ? H - top0 - 3 : H - 7,
-                base = H,
-                wide = tall * 0.2;
-            stars(narrow ? 30 : 110, 0.15, t, H * 0.9);
-            if (!narrow) disc(W * 0.93, H * 0.2, 7, w(0.8));
-            // skyline, far then near; every window is one cell
-            const city = (far) => {
-                let x = -3,
-                    i = far ? 200 : 0;
-                while (x < W) {
-                    const bw = 6 + floor(hash(i) * 11),
-                        bh =
-                            floor(
-                                (far ? 15 : 5) + hash(i + 31) * (far ? 19 : 15),
-                            ) * (narrow ? 0.8 : 1);
-                    g.fillStyle = w(far ? 0.2 : 0.75);
-                    g.fillRect(x, base - bh, bw, bh);
-                    g.fillStyle = far ? w(0.1) : "#000";
-                    g.fillRect(x + 1, base - bh + 1, bw - 1, bh);
-                    if (!far)
-                        for (let y = base - bh + 3; y < base; y += 3)
-                            for (let q = x + 2; q < x + bw - 1; q += 2)
-                                if (
-                                    hash(
-                                        q * 3.1 +
-                                            y * 7.7 +
-                                            floor(t * 0.4 + hash(q + y)) * 0.13,
-                                    ) > 0.5
-                                ) {
-                                    g.fillStyle = w(1);
-                                    g.fillRect(floor(q), floor(y), 1, 1);
-                                }
-                    x += bw + 1;
-                    i++;
-                }
-            };
-            city(true);
-            const hw = (v) =>
-                    wide *
-                        (v < 0.62
-                            ? 0.06 + 0.94 * (1 - v / 0.62) ** 1.75
-                            : 0.06 * (1 - (v - 0.62) * 1.6)) +
-                    0.5,
-                Y = (v) => base - v * tall; // half width at height v
-            g.fillStyle = "#000";
-            g.beginPath();
-            for (let v = 0; v <= 1; v += 0.02) g.lineTo(cx - hw(v) - 1, Y(v));
-            for (let v = 1; v >= 0; v -= 0.02) g.lineTo(cx + hw(v) + 1, Y(v));
-            g.fill();
-            const lv = [];
-            for (let v = 0, d = 0.085; v < 0.84; v += d, d *= 0.9) lv.push(v);
-            g.lineCap = "butt";
-            lv.forEach((v, i) => {
-                const v2 = lv[i + 1] ?? 0.86,
-                    a = hw(v),
-                    c = hw(v2),
-                    band = v > 0.5 ? (i % 3 === 1 ? w(1) : hot(1)) : hot(1),
-                    lw = v < 0.4 ? 1.7 : 1.4;
-                for (const s of [-1, 1]) {
-                    line(
-                        [
-                            [cx + s * a, Y(v)],
-                            [cx + s * c, Y(v2)],
-                        ],
-                        band,
-                        lw + 0.7,
-                    );
-                    if (v > 0.16)
-                        line(
-                            [
-                                [cx + s * a, Y(v)],
-                                [cx - s * c, Y(v2)],
-                            ],
-                            band,
-                            0.9,
-                        );
-                    else
-                        line(
-                            [
-                                [cx + s * a * 0.52, Y(v)],
-                                [cx + s * c * 0.5, Y(v2)],
-                            ],
-                            band,
-                            1.1,
-                        );
-                }
-                if (v > 0.1)
-                    line(
-                        [
-                            [cx - a, Y(v)],
-                            [cx + a, Y(v)],
-                        ],
-                        band,
-                        1.1,
-                    );
-            });
-            line(
-                [
-                    [cx - wide * 0.55, Y(0.125)],
-                    [cx, Y(0.19)],
-                    [cx + wide * 0.55, Y(0.125)],
-                ],
-                hot(1),
-                1.5,
-            );
-            line(
-                [
-                    [cx, Y(0.84)],
-                    [cx, Y(0.98)],
-                ],
-                w(1),
-                1.6,
-            );
-            for (const [v, r, h] of [
-                [0.43, 1.5, 0.05],
-                [0.68, 2.1, 0.03],
-            ]) {
-                const a = hw(v) * r + 2,
-                    y = Y(v + h);
-                g.fillStyle = "#000";
-                g.fillRect(cx - a - 1, y - 1, a * 2 + 2, h * tall + 2);
-                g.fillStyle = w(1);
-                g.fillRect(cx - a, y, a * 2, h * tall);
-                g.fillStyle = "#000";
-                for (let q = -a + 1; q < a - 1; q += 2)
-                    g.fillRect(
-                        round(cx + q),
-                        round(y + h * tall * 0.4),
-                        1,
-                        max(1, h * tall * 0.3),
-                    );
-            }
-            if (sin(t * 3) > -0.3) disc(cx, Y(0.985), 1.8, hot(1));
-            city(false);
+            stars(narrow ? 16 : 60, 0.1, t, H);
             grab();
+            casement.at = place({ W, H, top: clear, narrow });
+            if (!casement.at) return unglaze();
+            drawWindow({ L, C, W, H }, casement.at, t, {
+                x: ptr.x / P,
+                y: ptr.y / P,
+            });
         },
     };
     function grab() {
@@ -3579,8 +3457,67 @@ export function startDots(
             }
     }
 
+    /* ---------- a touch turns the dots in the window into real glass, and back ---------- */
+    const casement = { at: null, touch: null }; // where the window is, and the touch the glass spreads from
+    let glass; // made at the first touch; null without WebGL
+    const onPane = (e) => {
+        const a = scene === WRITING && !cloud && casement.at;
+        return (
+            a &&
+            abs(e.clientX / P - a.x - a.w / 2) < a.w / 2 &&
+            abs(e.clientY / P - a.y - a.h / 2) < a.h / 2
+        );
+    };
+    /** False when there is no glass to show. */
+    function touchPane(e) {
+        if (glass === undefined) {
+            glass = pressGlass(cv);
+            if (glass)
+                on(glass.canvas, "webglcontextlost", () => {
+                    unglaze();
+                    glass = null;
+                });
+        }
+        if (!glass) return false;
+        const { touch } = casement;
+        if (still.matches) {
+            if (touch) unglaze();
+            else casement.touch = { x: 0, y: 0, t: -99 };
+            render();
+            return true;
+        }
+        if (touch && clock - touch.t < 1.6) return true; // still spreading
+        casement.touch = {
+            x: e.clientX,
+            y: e.clientY,
+            t: clock,
+            back: !!touch && !touch.back,
+        };
+        for (let i = 0; i < NA; i++) {
+            const a = px[i] - e.clientX,
+                c = py[i] - e.clientY,
+                d = hypot(a, c) + 1,
+                m = 230 * Math.exp(-d / (casement.at.pane * P * 0.6));
+            vx[i] += (a / d) * m;
+            vy[i] += (c / d) * m;
+        }
+        return true;
+    }
+    function unglaze() {
+        casement.touch = null;
+        glass?.hide();
+    }
+    function glaze() {
+        const { at: win, touch } = casement;
+        if (!touch || !win) return;
+        const age = clock - touch.t;
+        if (touch.back && age > 1.6) unglaze();
+        else glass.draw(win, { ...touch, P, dpr, age, t: clock });
+    }
+
     /* ---------- breaking apart and coming together ---------- */
     function scatter() {
+        unglaze();
         const cx = vw / 2,
             cy = (vh - 60) / 2,
             rx = vw * 0.5,
@@ -3986,6 +3923,7 @@ export function startDots(
         if (n === scene && !cloud) return;
         onSection(IDS[n]);
         if (still.matches) {
+            unglaze();
             mix = 0;
             show(n);
             letters();
@@ -4069,7 +4007,7 @@ export function startDots(
             const dx = px[i] - ptr.x,
                 dy = py[i] - ptr.y,
                 q = dx * dx + dy * dy;
-            if (q < R * R) {
+            if (q < R * R && scene !== WRITING) {
                 const d = sqrt(q) + 0.01,
                     m = (1 - d / R) * 5200;
                 ax += (dx / d) * m;
@@ -4082,6 +4020,7 @@ export function startDots(
         }
     }
     function render() {
+        glaze();
         if (gl) {
             if (!at) return;
             let n = 0;
@@ -4308,6 +4247,7 @@ export function startDots(
             lap: scene === WORK && !cloud && onLap(e),
             q: lap.q,
             pin: onPin(e),
+            pane: onPane(e),
         };
         hold = setTimeout(() => {
             if (down && !down.moved && !still.matches && !busy) {
@@ -4323,7 +4263,7 @@ export function startDots(
         ptr.y = e.clientY;
         if (!down) {
             cv.dataset.at =
-                (scene === WORK && onLap(e)) || onPin(e) >= 0
+                (scene === WORK && onLap(e)) || onPin(e) >= 0 || onPane(e)
                     ? "lap"
                     : scene === TRAVEL &&
                         hypot(e.clientX - globe.cx, e.clientY - globe.cy) <
@@ -4385,7 +4325,9 @@ export function startDots(
         } else if (e.type === "pointercancel") {
             if (held) go(scene);
         } else if (!held && !d.moved && d.pin >= 0) pick(d.pin);
-        else if (held || !d.moved) go(scene + (e.clientX < vw / 2 ? -1 : 1));
+        else if (!held && !d.moved && d.pane && touchPane(e)) {
+            // the window answered
+        } else if (held || !d.moved) go(scene + (e.clientX < vw / 2 ? -1 : 1));
         else if (
             e.pointerType !== "mouse" &&
             abs(dx) > 50 &&
@@ -4424,7 +4366,7 @@ export function startDots(
             const dx = e.clientX - a.x,
                 dy = e.clientY - a.y;
             if (hypot(dx, dy) < 9) {
-                if (!e.target.closest(own))
+                if (!e.target.closest(own) && !(onPane(e) && touchPane(e)))
                     go(scene + (e.clientX < vw / 2 ? -1 : 1));
             } else if (
                 e.pointerType !== "mouse" &&
@@ -4565,6 +4507,7 @@ export function startDots(
     requestAnimationFrame(frame);
     return () => {
         stop.abort();
+        glass?.drop();
         clearTimeout(timer);
         clearTimeout(hold);
         clearTimeout(rs);
