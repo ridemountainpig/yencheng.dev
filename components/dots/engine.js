@@ -6,6 +6,7 @@ import { FACE, FONT } from "./faces";
 import { PALETTE, weave } from "./flags";
 import { pressGlass } from "./glass";
 import { chisel, LANDMARKS } from "./landmarks";
+import { PORTRAIT, WIDTHS } from "./portrait";
 import { SPRITES } from "./sprites";
 
 /**
@@ -126,6 +127,7 @@ export function startDots(
         top0 = 0; // P = pitch in px, top0 = the same, but always leaving some room on phones
     let L, C, T, TC, mask; // picture level, colour (0 white, 1 coral, the rest in PALETTE), dot target, its colour, text mask
     let px, py, vx, vy, b, cell, coral, sx, sy, wait;
+    let ox, oy; // how far a dot sits from the middle of its cell, in cells; only the face on Work uses it
     let scene = 0,
         cloud = 0,
         held = false,
@@ -155,6 +157,8 @@ export function startDots(
         cv.height = vh * dpr;
         cv.style.width = vw + "px";
         cv.style.height = vh + "px";
+        ox = new Float32Array(NA);
+        oy = new Float32Array(NA);
         px = new Float32Array(NA);
         py = new Float32Array(NA);
         vx = new Float32Array(NA);
@@ -198,6 +202,8 @@ export function startDots(
                     : fine);
         low.width = W;
         low.height = H;
+        ox.fill(0);
+        oy.fill(0);
         measure();
     }
     // Every dot straight onto its own cell; dots beyond the lattice stay dark.
@@ -206,8 +212,8 @@ export function startDots(
             cell[i] = i;
             vx[i] = vy[i] = 0;
             if (i < N) {
-                px[i] = hx(i);
-                py[i] = hy(i);
+                px[i] = hx(i) + ox[i] * P;
+                py[i] = hy(i) + oy[i] * P;
                 b[i] = T[i];
                 coral[i] = TC[i];
             } else b[i] = 0;
@@ -740,99 +746,44 @@ export function startDots(
         if (still.matches && !cloud) settle();
     };
     gigPhoto.src = crowd;
-    // Yen's own avatar, on its original 576 px square: hair, round glasses, eyes that follow the pointer.
-    function face(ex, ey, t) {
-        g.lineCap = g.lineJoin = "round";
-        disc(150, 330, 22, w(0.6));
-        disc(426, 330, 22, w(0.6));
-        let gr = g.createLinearGradient(150, 0, 430, 0);
-        gr.addColorStop(0, w(0.95));
-        gr.addColorStop(0.55, w(0.85));
-        gr.addColorStop(1, w(0.45));
-        g.fillStyle = gr;
-        g.beginPath();
-        g.roundRect(154, 190, 268, 250, 90);
-        g.fill();
-        g.fillStyle = "#000";
-        g.beginPath();
-        g.moveTo(138, 276);
-        g.bezierCurveTo(128, 160, 180, 96, 292, 98);
-        g.bezierCurveTo(410, 98, 452, 180, 436, 276);
-        g.lineTo(404, 268);
-        g.lineTo(272, 264);
-        g.lineTo(262, 214);
-        g.lineTo(254, 264);
-        g.lineTo(240, 262);
-        g.lineTo(233, 196);
-        g.lineTo(226, 266);
-        g.lineTo(166, 272);
-        g.closePath();
-        g.fill();
-        g.save();
-        g.clip();
-        gr = g.createRadialGradient(240, 130, 10, 260, 200, 230);
-        gr.addColorStop(0, w(0.5));
-        gr.addColorStop(0.6, w(0.2));
-        gr.addColorStop(1, w(0.08));
-        g.fillStyle = gr;
-        g.fillRect(100, 80, 380, 220);
-        for (let i = 0; i < 13; i++) {
-            const x = 150 + i * 23;
-            g.strokeStyle = w(i % 3 ? 0.42 : 0.75);
-            g.lineWidth = 4;
-            g.beginPath();
-            g.moveTo(286 + (x - 286) * 0.35, 104);
-            g.quadraticCurveTo(x + (x - 286) * 0.12, 150, x, 262);
-            g.stroke();
-        }
-        g.restore();
-        line(
-            [
-                [196, 276],
-                [222, 268],
-                [252, 276],
-            ],
-            "#000",
-            11,
-        );
-        line(
-            [
-                [322, 276],
-                [350, 268],
-                [378, 276],
-            ],
-            "#000",
-            11,
-        );
-        const blink = t % 4.2 < 0.14 ? 0.1 : 1;
-        for (const x of [216, 354]) {
-            g.fillStyle = w(0.35);
-            g.beginPath();
-            g.roundRect(x - 48, 284, 96, 84, 34);
-            g.fill();
-            g.fillStyle = w(1);
-            g.beginPath();
-            g.ellipse(x + 4, 326, 36, 30 * blink, 0, 0, 7);
-            g.fill();
-            if (blink === 1) {
-                disc(x + 4 + ex * 15, 326 + ey * 11, 17, "#000");
-                disc(x - 2 + ex * 15, 319 + ey * 11, 6, w(1));
+    // Yen's own avatar, dot for dot the one on the blog and the share image. k is the space between its dots in cells, whole or not, x0 and y0 its corner, and nothing is drawn from the row end on.
+    // The pupils follow the pointer; where they usually are, the lenses are filled in first.
+    function face(k, x0, y0, end, ex, ey, t, behind) {
+        const blink = t % 4.2 < 0.14,
+            dx = ex * (ex < 0 ? 1.9 : 1),
+            dy = ey * (ey < 0 ? 0.5 : 1.2);
+        for (let j = 0; j < PORTRAIT.length; j++)
+            for (let i = 0; i < PORTRAIT[j].length; i++) {
+                let wide = WIDTHS[PORTRAIT[j].charCodeAt(i) - 97] || 0;
+                for (const [lens, eye] of [
+                    [14.9, 17.2],
+                    [30.8, 30.2],
+                ]) {
+                    if (hypot(i - lens, j - 31.1) > 4.7) continue;
+                    if (hypot((i - eye) / 2.6, (j - 30.7) / 4.2) < 1)
+                        wide = WIDTHS.at(-1);
+                    const off = blink
+                        ? max(abs(i - eye) / 2.4, abs(j - 31) / 0.5)
+                        : hypot((i - eye - dx) / 1.75, (j - 30.7 - dy) / 3.2);
+                    wide *= clamp((off - 0.85) / 0.4);
+                }
+                const fx = x0 + i * k,
+                    fy = y0 + j * k,
+                    X = round(fx),
+                    Y = round(fy);
+                if (fy + k / 2 >= end || X < 0 || X >= W || Y < 0) continue;
+                const o = Y * W + X;
+                if (behind && L[o] > 0) continue;
+                ox[o] = fx - X;
+                oy[o] = fy - Y;
+                lay(
+                    X,
+                    Y,
+                    wide < 0.2
+                        ? 0
+                        : max(0.01, ((wide * k) / 2 - 0.1) / 0.217 - 0.43),
+                );
             }
-            g.strokeStyle = "#000";
-            g.lineWidth = 11;
-            g.beginPath();
-            g.roundRect(x - 50, 282, 100, 88, 36);
-            g.stroke();
-        }
-        line(
-            [
-                [266, 306],
-                [285, 300],
-                [304, 306],
-            ],
-            "#000",
-            10,
-        );
     }
     const ready = (im) => im.complete && im.naturalWidth > 0;
     // A 14-inch MacBook Pro in shares of its own width: Apple gives 312.6 x 221.2 mm and a 302.4 x 196.4 mm display. The corners, keyboard and trackpad are measured from a photo of Yen's.
@@ -3010,13 +2961,22 @@ export function startDots(
         portfolio(t) {
             // Yen, drawn small, looking over Yen's own laptop, stickers where they really are.
             stars(narrow ? 24 : 60, 0, t, H);
+            ox.fill(0);
+            oy.fill(0);
             const p = lap.q * lap.q * (3 - 2 * lap.q),
                 top = top0 + lap.shift * (lap.to ? 1 - p : p),
                 room = narrow ? H - top - 2 : H - 5,
-                lw = min(narrow ? W * 0.94 : W * 0.5, room / 1.08),
+                most = min(narrow ? W * 0.94 : W * 0.5, room / 1.08),
+                HEAD = 1 / 90, // the space between the dots of the face, in shares of the laptop: the head is half as wide
+                dot = max(1, min(most, (room - 3) / (DEEP + 43 * HEAD)) * HEAD),
+                lw = min(most, (room - 3 - 43 * dot) / DEEP), // leaves room for the face down to its smile
                 k = lw / 1424,
                 lh = lw * DEEP,
-                cx = narrow ? W / 2 : W * 0.895 - lw / 2, // the space on its right turns the page
+                cx = !narrow
+                    ? W * 0.895 - lw / 2 // the space on its right turns the page
+                    : top0 < clear
+                      ? W * 0.95 - lw / 2 // beside the last link where the phone is too low to fit under it
+                      : W / 2,
                 ly = H - lh - 3;
             const near = ptr.x > -999,
                 lean = near
@@ -3033,21 +2993,6 @@ export function startDots(
                     pitch: clamp((tall / lw2 - 0.55) / DEEP, 0.42, 0.6),
                     cx: narrow ? W / 2 : W * 0.905 - lw2 / 2,
                 };
-            if (p < 0.7) {
-                // ducks behind the laptop as it comes round
-                const z = min((room - lh - 4) / 272, (lw * 0.66) / 314);
-                g.save();
-                g.translate(
-                    cx - 287 * z,
-                    ly -
-                        366 * z +
-                        2 * z * (1 + sin(t * 1.4)) +
-                        300 * z * min(1, p * 2.6),
-                );
-                g.scale(z, z);
-                face(lean, -up, t);
-                g.restore();
-            }
             const x0 = round(cx - lw / 2),
                 y0 = round(ly),
                 wide = round(lw);
@@ -3087,6 +3032,18 @@ export function startDots(
                     else if (v > (fine ? 0.4 : 0.53)) L[o] = 1;
                     else if (v > 0.41) L[o] = 0;
                 } // line art stays solid, the two greys become small dots, the metal stays dithered
+            if (p < 0.4)
+                // ducks behind the laptop as it comes round
+                face(
+                    dot,
+                    round(cx - 25.5 * dot),
+                    y0 - 1 - 43 * dot + round(43 * dot * min(1, p * 2.6)),
+                    y0 - 1,
+                    lean,
+                    -up,
+                    t,
+                    lap.q > 0,
+                );
             if (!lap.q)
                 rim(
                     bent(x0, y0, x0 + wide - 1, y0 + round(lh) - 1, lw * BEND),
@@ -4020,8 +3977,8 @@ export function startDots(
                 ty = sy[i];
                 k = 60;
             } else {
-                tx = hx(c);
-                ty = hy(c);
+                tx = hx(c) + ox[c] * P;
+                ty = hy(c) + oy[c] * P;
                 k = 95;
                 b[i] += (goal - b[i]) * min(1, grip * 2.6);
                 if (hypot(px[i] - tx, py[i] - ty) < P * 14 || goal === 0)
@@ -4053,7 +4010,7 @@ export function startDots(
                 if (b[i] > 0.06) {
                     sheet[n++] = px[i] * dpr;
                     sheet[n++] = py[i] * dpr;
-                    sheet[n++] = min(1.45, b[i]);
+                    sheet[n++] = min(max(1.45, T[cell[i]] || 0), b[i]); // only the face has larger dots
                     sheet[n++] = coral[i];
                 }
             gl.viewport(0, 0, cv.width, cv.height);
@@ -4072,7 +4029,18 @@ export function startDots(
         ctx.fillRect(0, 0, cv.width, cv.height);
         const h = DS / 2;
         for (let i = 0; i < NA; i++)
-            if (b[i] > 0.06)
+            if (b[i] > 1.5 && T[cell[i]] > 1.5) {
+                ctx.fillStyle = `rgb(${PALETTE[coral[i]]})`;
+                ctx.beginPath();
+                ctx.arc(
+                    px[i] * dpr,
+                    py[i] * dpr,
+                    P * (0.1 + 0.31 * b[i]) * dpr,
+                    0,
+                    7,
+                );
+                ctx.fill();
+            } else if (b[i] > 0.06)
                 ctx.drawImage(
                     dots,
                     min(10, round(b[i] * 10)) * DS,
