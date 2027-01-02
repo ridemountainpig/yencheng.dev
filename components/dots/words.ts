@@ -1,0 +1,108 @@
+import type { HomeSection, Locale } from "@/lib/home-sections";
+
+/** Every word of the page that is not in content.ts. The words inside the drawings stay in English. */
+const en = {
+    name: ["Yen", "Cheng", "Lin"],
+    fullName: "Yen Cheng Lin",
+    menu: {
+        home: "Hello",
+        about: "About",
+        portfolio: "Work",
+        travel: "Travel",
+        live: "Live",
+        raycast: "Raycast",
+        writing: "Writing",
+    } as Record<HomeSection, string>,
+    scenes: "Scenes",
+    hint: "Click the right side for the next page, the left to go back.",
+    tip: "Tap the right side for the next page, the left to go back.",
+    intro: "I’m a full-stack developer in Taichung, Taiwan, and a Raycast Ambassador. I build web apps and extensions in the open, coffee in hand.",
+    online: "Online I’m ridemountainpig, and yes, that’s me on the boar.",
+    photos: "Photos",
+    about: "About",
+    experience: "Experience",
+    education: "Education",
+    school: "Feng Chia University",
+    degree: "M.S. in Computer Science",
+    studied: "Sep 2024 – Jul 2026",
+    resume: "Read my full resume",
+    work: "Work",
+    moreWork: "More on GitHub",
+    turn: "Turn my laptop around",
+    turnBack: "Turn it back",
+    travel: "Travel",
+    flown: (flights: number, km: string) =>
+        `${flights} flights and ${km} km so far. Pick a place to see its landmark rise, or drag the globe.`,
+    live: "Live shows",
+    seen: (shows: number, since: string) =>
+        `${shows} shows since ${since}. Tap a ticket to turn it over.`,
+    years: "Jump to a year",
+    shows: "Every show, newest first",
+    show: (number: number) => `Show ${number}`,
+    search: "Search, or type anything",
+    searchLabel:
+        "Search my Raycast extensions, or type anything to see it in dots",
+    results: (count: number) =>
+        count === 1 ? "1 result" : count ? `${count} results` : "No results",
+    notMine: "I haven’t made that one, so here it is in dots.",
+    notFound: "Not found",
+    actions: "Actions",
+    copy: "Copy link",
+    copied: "Link copied",
+    shake: "Shake the dots",
+    writing: "Writing",
+};
+
+export type Words = typeof en;
+
+const zh: Words = {
+    name: ["林", "彥", "成"],
+    fullName: "林彥成",
+    menu: {
+        home: "你好",
+        about: "關於",
+        portfolio: "作品",
+        travel: "旅行",
+        live: "演出",
+        raycast: "Raycast",
+        writing: "文章",
+    },
+    scenes: "頁面",
+    hint: "點右半邊看下一頁，點左半邊回上一頁。",
+    tip: "點右半邊看下一頁，點左半邊回上一頁。",
+    intro: "我是台中的全端工程師，也是 Raycast Ambassador。平常喝著咖啡，寫開源的網站和擴充功能。",
+    online: "在網路上我叫 ridemountainpig，騎著山豬的就是我。",
+    photos: "照片",
+    about: "關於我",
+    experience: "經歷",
+    education: "學歷",
+    school: "逢甲大學",
+    degree: "資訊工程碩士",
+    studied: "2024.9 – 2026.7",
+    resume: "看完整履歷",
+    work: "作品",
+    moreWork: "更多在 GitHub",
+    turn: "把筆電轉過來",
+    turnBack: "把筆電轉回去",
+    travel: "旅行",
+    flown: (flights, km) =>
+        `到現在搭了 ${flights} 趟飛機，飛了 ${km} 公里。點一個地方看它的地標，或拖著地球轉。`,
+    live: "看過的演出",
+    seen: (shows, since) =>
+        `從 ${since} 到現在，看了 ${shows} 場。點票根可以翻面。`,
+    years: "跳到年份",
+    shows: "所有演出，從最新的開始",
+    show: (number) => `第 ${number} 場`,
+    search: "搜尋，或隨便打幾個字",
+    searchLabel: "搜尋我的 Raycast 擴充功能，或隨便打幾個字，看它變成點陣",
+    results: (count) => (count ? `${count} 個結果` : "沒有結果"),
+    notMine: "這個我還沒做過，先用點陣排給你看。",
+    notFound: "找不到",
+    actions: "動作",
+    copy: "複製連結",
+    copied: "已複製連結",
+    shake: "把點點打散",
+    writing: "文章",
+};
+
+export const WORDS: Record<Locale, Words> = { en, zh };

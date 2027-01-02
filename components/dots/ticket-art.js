@@ -82,7 +82,7 @@ export function drawTicket(front, back, show, number) {
     f.small(show.year, mid, 28, true);
     // A strip of bars down the edge, different for every date. It is only a picture: no scanner reads it.
     const x0 = f.W - f.side - 1;
-    let bits = hash(show.date),
+    let bits = hash(show.day + show.year),
         y = 4;
     while (y < f.H - 4) {
         bits ^= bits << 13;
